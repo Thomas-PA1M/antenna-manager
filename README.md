@@ -18,6 +18,16 @@ Developed and used at PA1M with a FLEX-6600, N1MM+, SmartSDR and AetherSDR. The 
 - **Dashboard**: radio cards, antenna status, buttons, relay overview, and an editor for the configuration file that checks it before saving (and keeps a backup).
 - **Stream Deck**: HTTP endpoints under `/am/*` for buttons with live status (see the "Stream Deck (HTTP)" node for all addresses).
 
+## Screenshots
+
+| Antenna dashboard | Relay overview |
+|---|---|
+| <img src="docs/dashboard.png" width="300" alt="Antenna dashboard with two radios, antenna status, USB cables and buttons"> | <img src="docs/relays.png" width="480" alt="Relay overview per band and antenna"> |
+
+The configuration editor on the dashboard checks the file before it saves it:
+
+<img src="docs/config-editor.png" width="480" alt="Configuration editor">
+
 ## Hardware
 
 - Raspberry Pi 4B with Node-RED.
