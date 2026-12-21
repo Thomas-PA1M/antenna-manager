@@ -1,0 +1,249 @@
+{
+  "_help": "Example configuration for the Antenna Manager. Keys that start with _ are ignored. Relays are written as \"board-relay\", e.g. \"0x20-13\". Frequencies in bands are in units of 10 Hz (14.250 MHz = 1425000), as N1MM sends them.",
+  "bands": [
+    {
+      "name": "160m",
+      "min": 50000,
+      "max": 200000
+    },
+    {
+      "name": "80m",
+      "min": 350000,
+      "max": 400000
+    },
+    {
+      "name": "40m",
+      "min": 700000,
+      "max": 730000
+    },
+    {
+      "name": "20m",
+      "min": 1400000,
+      "max": 1435000
+    },
+    {
+      "name": "15m",
+      "min": 2100000,
+      "max": 2145000
+    },
+    {
+      "name": "10m",
+      "min": 2800000,
+      "max": 2970000
+    }
+  ],
+  "antennas": {
+    "_help": "Order = preference order. short: name on the dashboard. exclusive: only one radio at a time. slot: numpad 1, 2 or 3 (null = dashboard only). kabel: serial number of the Flex USB cable that follows this antenna (optional). slice: \"A\" or \"B\" = this antenna is fixed to that slice (optional). bands: per band the relays that must be on (first the stack match, then the 1x4 switch). extras: extra relays per frequency range in kHz (van = from, inclusive; tot = to, exclusive).",
+    "Ultrabeam": {
+      "short": "UB",
+      "exclusive": true,
+      "slot": 1,
+      "kabel": "SERIAL01",
+      "bands": {
+        "10m": [
+          "0x20-1",
+          "0x21-9"
+        ],
+        "15m": [
+          "0x20-5",
+          "0x21-10"
+        ],
+        "20m": [
+          "0x20-9",
+          "0x21-11"
+        ],
+        "40m": [
+          "0x20-13",
+          "0x21-12"
+        ]
+      }
+    },
+    "SteppIR": {
+      "short": "STEP",
+      "exclusive": true,
+      "slot": 2,
+      "kabel": "SERIAL02",
+      "bands": {
+        "10m": [
+          "0x20-2",
+          "0x22-5"
+        ],
+        "15m": [
+          "0x20-6",
+          "0x22-2"
+        ],
+        "20m": [
+          "0x20-10",
+          "0x22-3"
+        ]
+      }
+    },
+    "Vlaggenmast": {
+      "short": "VLAG",
+      "exclusive": false,
+      "slot": 3,
+      "bands": {
+        "10m": [
+          "0x20-3"
+        ],
+        "15m": [
+          "0x20-7"
+        ],
+        "20m": [
+          "0x20-11"
+        ],
+        "40m": [
+          "0x20-15"
+        ]
+      }
+    },
+    "Vertical": {
+      "short": "VERT",
+      "exclusive": true,
+      "slot": 1,
+      "bands": {
+        "80m": [
+          "0x21-1",
+          "0x21-15"
+        ],
+        "160m": [
+          "0x21-5",
+          "0x21-16"
+        ]
+      },
+      "extras": {
+        "80m": [
+          {
+            "van": 3600,
+            "tot": 3700,
+            "relais": "0x22-7 3650 kHz"
+          },
+          {
+            "van": 3700,
+            "tot": 3800,
+            "relais": "0x22-8 3750 kHz"
+          }
+        ],
+        "160m": [
+          {
+            "van": 1840,
+            "tot": 1890,
+            "relais": "0x22-9 1865 kHz"
+          }
+        ]
+      }
+    },
+    "Dipool": {
+      "short": "DIP",
+      "exclusive": true,
+      "slot": 2,
+      "bands": {
+        "80m": [
+          "0x21-2",
+          "0x21-13"
+        ],
+        "160m": [
+          "0x21-6",
+          "0x21-14"
+        ]
+      }
+    }
+  },
+  "profiles": {
+    "_help": "label: name on the dashboard. antennas: antennas available in this profile. defaults: default antenna per band.",
+    "winter": {
+      "label": "Winter",
+      "antennas": [
+        "Ultrabeam",
+        "Vlaggenmast",
+        "Vertical"
+      ],
+      "defaults": {
+        "10m": "Ultrabeam",
+        "15m": "Ultrabeam",
+        "20m": "Ultrabeam",
+        "40m": "Ultrabeam",
+        "80m": "Vertical",
+        "160m": "Vertical"
+      }
+    },
+    "summer": {
+      "label": "Zomer",
+      "antennas": [
+        "Vlaggenmast",
+        "Vertical"
+      ],
+      "defaults": {
+        "10m": "Vlaggenmast",
+        "15m": "Vlaggenmast",
+        "20m": "Vlaggenmast",
+        "40m": "Vlaggenmast",
+        "80m": "Vertical",
+        "160m": "Vertical"
+      }
+    },
+    "contest": {
+      "label": "Contest",
+      "antennas": [
+        "Ultrabeam",
+        "SteppIR",
+        "Vlaggenmast",
+        "Vertical",
+        "Dipool"
+      ],
+      "defaults": {
+        "10m": "SteppIR",
+        "15m": "Ultrabeam",
+        "20m": "SteppIR",
+        "40m": "Ultrabeam",
+        "80m": "Dipool",
+        "160m": "Vertical"
+      }
+    }
+  },
+  "relays": {
+    "_help": "boards: I2C addresses of the relay boards (16 relays each). balun: per band, switched on when more than one antenna is on that band. labels: names for relays the manager does not switch.",
+    "boards": [
+      "0x20",
+      "0x21",
+      "0x22"
+    ],
+    "roles": [
+      "SM",
+      "1x4"
+    ],
+    "balun": {
+      "10m": "0x20-4",
+      "15m": "0x20-8",
+      "20m": "0x20-12",
+      "40m": "0x20-16",
+      "80m": "0x21-4",
+      "160m": "0x21-8"
+    },
+    "labels": {
+      "0x20-14": "free",
+      "0x22-15": "144 MHz transverter",
+      "0x22-16": "432 MHz transverter"
+    }
+  },
+  "rx": {
+    "_help": "Receive antennas. The FIRST is the default. key: numpad 8 or 9 (press again = back to the default). flex: port in the Flex (ANT1, ANT2, RX_A, RX_B, XVTA, XVTB). relays: relays that must be on, e.g. [\"0x23-1\"]; leave empty if the antenna is connected straight to the Flex.",
+    "ANT1": {
+      "short": "ANT1",
+      "flex": "ANT1",
+      "relays": []
+    },
+    "LZ1AQ": {
+      "short": "LOOP",
+      "key": "8",
+      "flex": "RX_A",
+      "relays": []
+    },
+    "RX B": {
+      "short": "RX B",
+      "key": "9",
+      "flex": "RX_B",
+      "relays": []
+    }
+  }
+}

@@ -1,0 +1,868 @@
+[
+    {
+        "id": "796d01170d5243ca",
+        "type": "tab",
+        "label": "Antenna Manager V2",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "47d5ae12a7c4305d",
+        "type": "udp in",
+        "z": "796d01170d5243ca",
+        "name": "",
+        "iface": "",
+        "port": "12063",
+        "ipv": "udp4",
+        "multicast": "false",
+        "group": "",
+        "datatype": "utf8",
+        "x": 110,
+        "y": 120,
+        "wires": [
+            [
+                "6f7881539f56558a",
+                "210c22bf47ea1e6d"
+            ]
+        ]
+    },
+    {
+        "id": "6f7881539f56558a",
+        "type": "debug",
+        "z": "796d01170d5243ca",
+        "name": "debug UDP",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 290,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "210c22bf47ea1e6d",
+        "type": "xml",
+        "z": "796d01170d5243ca",
+        "name": "",
+        "property": "payload",
+        "attr": "",
+        "chr": "",
+        "x": 270,
+        "y": 120,
+        "wires": [
+            [
+                "6a117d38f8444913",
+                "95e7a99f66d6e058"
+            ]
+        ]
+    },
+    {
+        "id": "95e7a99f66d6e058",
+        "type": "debug",
+        "z": "796d01170d5243ca",
+        "name": "debug XML",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 430,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "6a117d38f8444913",
+        "type": "function",
+        "z": "796d01170d5243ca",
+        "name": "Radio Parser",
+        "func": "// Haalt RadioNr, TXFreq en ActiveRadioNr uit het N1MM RadioInfo-pakket.\n// Pakketten zonder (geldige) RadioInfo worden genegeerd.\nconst info = msg.payload && msg.payload.RadioInfo;\nif (!info) return null;\n\nconst val = x => Array.isArray(x) ? x[0] : x;\n\nconst radio  = Number(val(info.RadioNr));\nlet   freq   = Number(val(info.TXFreq));\nconst active = Number(val(info.ActiveRadioNr));\n\n// OPSLOG stuurt TXFreq met een extra nul (zoals in de oude QRG-flow)\nif (String(val(info.app) || \"\").toUpperCase() === \"OPSLOG\") {\n    freq = Math.round(freq / 10);\n}\n\nif ([radio, freq, active].some(Number.isNaN)) return null;\n\nflow.set(\"n1mmAt\", Date.now());   // logger is actief: Flex-reserve houdt zich stil\nmsg.topic = \"radio\";\nmsg.payload = {\n    radio: radio,\n    freq: freq,\n    activeRadio: active\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 430,
+        "y": 120,
+        "wires": [
+            [
+                "6d8c2b556538eb48",
+                "3ef4cdcb0340f6b6"
+            ]
+        ]
+    },
+    {
+        "id": "3ef4cdcb0340f6b6",
+        "type": "debug",
+        "z": "796d01170d5243ca",
+        "name": "debug Radio",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 610,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "c2e69ffa1503d63d",
+        "type": "inject",
+        "z": "796d01170d5243ca",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "0.2",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 130,
+        "y": 260,
+        "wires": [
+            [
+                "8b642c246df2c86e"
+            ]
+        ]
+    },
+    {
+        "id": "8b642c246df2c86e",
+        "type": "function",
+        "z": "796d01170d5243ca",
+        "name": "Standaardconfiguratie",
+        "func": "// =====================================================================\n// STANDAARDCONFIGURATIE (noodvoorziening) - de echte instellingen staan in\n// het bestand antenna-manager.json\n// =====================================================================\n\nconst config = {\n\n    // Frequentie van de logger (TXFreq) is in eenheden van 10 Hz.\n    // 14.250 MHz = 1425000\n    bands: [\n        { name: \"160m\", min:   50000, max:  200000 },\n        { name: \"80m\",  min:  350000, max:  400000 },\n        { name: \"40m\",  min:  700000, max:  730000 },\n        { name: \"20m\",  min: 1400000, max: 1435000 },\n        { name: \"15m\",  min: 2100000, max: 2145000 },\n        { name: \"10m\",  min: 2800000, max: 2970000 }\n    ],\n\n    // -----------------------------------------------------------------\n    // ANTENNES\n    //\n    // De VOLGORDE hier = voorkeursvolgorde bij een conflict (fallback)\n    // en de volgorde op het dashboard.\n    //\n    //   short      korte naam voor het dashboard\n    //   exclusive  true = kan maar door één radio tegelijk gebruikt worden\n    //   slot       numpad-nummer 1, 2 of 3 (null = alleen via het dashboard)\n    //   kabel      serienummer van de USB-kabel in de Flex; die volgt de slice van\n    //              de radio die de antenne gebruikt\n    //   slice      \"A\" of \"B\" = antenne alleen voor die slice; weglaten = vrij\n    //   bands      per band de relais [[board, relais], ...] die aan moeten:\n    //              eerst SM (stackmatch), dan 1x4; een eventuele derde\n    //              waarde in een relais is een eigen label.\n    //\n    // NIEUWE ANTENNE TOEVOEGEN:\n    //   1. kopieer een blok hieronder, geef het een naam\n    //   2. vul bij \"bands\" de banden in met de relais die bij die antenne horen\n    //   3. zet de naam in \"antennas\" van de profielen waar hij beschikbaar is\n    //   Meer is niet nodig: dashboardknop, relaisaansturing en fallback volgen\n    //   vanzelf. Deze node meldt in het debugvenster als er iets niet klopt.\n    //\n    //   Voorbeeld (testantenne op 20m en 15m, alleen via het dashboard):\n    //     Loop: { short: \"LOOP\", exclusive: true, slot: null,\n    //             bands: { \"20m\": [[0x22, 11]], \"15m\": [[0x22, 12]] } },\n    // -----------------------------------------------------------------\n    antennas: {\n\n        Ultrabeam: {\n            short: \"UB\", exclusive: true, slot: 1, kabel: \"SERIAL01\",\n            bands: {\n                \"10m\": [[0x20, 1],  [0x21, 9]],\n                \"15m\": [[0x20, 5],  [0x21, 10]],\n                \"20m\": [[0x20, 9],  [0x21, 11]],\n                \"40m\": [[0x20, 13], [0x21, 12]]\n            }\n        },\n\n        SteppIR: {\n            short: \"STEP\", exclusive: true, slot: 2, kabel: \"SERIAL02\",\n            bands: {\n                \"10m\": [[0x20, 2],  [0x22, 5]],\n                \"15m\": [[0x20, 6],  [0x22, 2]],\n                \"20m\": [[0x20, 10], [0x22, 3]]\n            }\n        },\n\n        Vlaggenmast: {\n            short: \"VLAG\", exclusive: false, slot: 3,\n            bands: {\n                \"10m\": [[0x20, 3]],\n                \"15m\": [[0x20, 7]],\n                \"20m\": [[0x20, 11]],\n                \"40m\": [[0x20, 15]]\n            }\n        },\n\n        Vertical: {\n            short: \"VERT\", exclusive: true, slot: 1,\n            bands: {\n                \"80m\":  [[0x21, 1], [0x21, 15]],\n                \"160m\": [[0x21, 5], [0x21, 16]]\n            },\n\n            // EXTRA relais afhankelijk van de frequentie (in kHz).\n            // van = inclusief, tot = exclusief. Alleen aan als deze antenne\n            // op die band gekozen is EN de radio binnen het bereik zit.\n            extras: {\n                \"80m\": [\n                    { van: 3600, tot: 3700, p: [0x22, 7, \"3650 kHz\"] },\n                    { van: 3700, tot: 3800, p: [0x22, 8, \"3750 kHz\"] }\n                ],\n                \"160m\": [\n                    { van: 1840, tot: 1890, p: [0x22, 9, \"1865 kHz\"] }\n                ]\n            }\n        },\n\n        Dipool: {\n            short: \"DIP\", exclusive: true, slot: 2,\n            bands: {\n                \"80m\":  [[0x21, 2], [0x21, 13]],\n                \"160m\": [[0x21, 6], [0x21, 14]]\n            }\n        }\n    },\n\n    // -----------------------------------------------------------------\n    // PROFIELEN\n    //   label       naam op het dashboard\n    //   antennas    welke antennes in dit profiel beschikbaar zijn\n    //               (alleen deze worden gekozen, geschaald en getoond)\n    //   defaults    standaardantenne per band (moet in \"antennas\" staan;\n    //               ontbreekt een band, dan de eerste beschikbare antenne)\n    // -----------------------------------------------------------------\n    profiles: {\n\n        winter: {\n            label: \"Winter\",\n            antennas: [\"Ultrabeam\", \"Vlaggenmast\", \"Vertical\"],\n            defaults: {\n                \"10m\": \"Ultrabeam\", \"15m\": \"Ultrabeam\", \"20m\": \"Ultrabeam\", \"40m\": \"Ultrabeam\",\n                \"80m\": \"Vertical\",  \"160m\": \"Vertical\"\n            }\n        },\n\n        summer: {\n            label: \"Zomer\",\n            antennas: [\"Vlaggenmast\", \"Vertical\"],\n            defaults: {\n                \"10m\": \"Vlaggenmast\", \"15m\": \"Vlaggenmast\", \"20m\": \"Vlaggenmast\", \"40m\": \"Vlaggenmast\",\n                \"80m\": \"Vertical\",    \"160m\": \"Vertical\"\n            }\n        },\n\n        contest: {\n            label: \"Contest\",\n            antennas: [\"Ultrabeam\", \"SteppIR\", \"Vlaggenmast\", \"Vertical\", \"Dipool\"],\n            defaults: {\n                \"10m\": \"SteppIR\",   \"15m\": \"Ultrabeam\", \"20m\": \"SteppIR\", \"40m\": \"Ultrabeam\",\n                \"80m\": \"Dipool\",    \"160m\": \"Vertical\"\n            }\n        }\n    },\n\n    // -----------------------------------------------------------------\n    // RELAIS (I2C). Notatie [board, relais]: 0x20-13 = [0x20, 13]\n    // Afgeleid uit de werkende flow \"Stackmatches\".\n    // -----------------------------------------------------------------\n    relays: {\n        boards: [0x20, 0x21, 0x22],          // elk board: 16 relais\n        roles: [\"SM\", \"1x4\"],                // betekenis van het 1e en 2e relais\n\n        // Balun per band: gaat aan als er meer dan 1 antenne op die band staat\n        balun: {\n            \"10m\":  [0x20, 4],\n            \"15m\":  [0x20, 8],\n            \"20m\":  [0x20, 12],\n            \"40m\":  [0x20, 16],\n            \"80m\":  [0x21, 4],\n            \"160m\": [0x21, 8]\n        },\n\n        // Relais die door geen enkele antenne worden gebruikt (label voor het dashboard)\n        labels: {\n            \"0x20-14\": \"vrij (40m, 2e antenne)\",\n            \"0x22-4\":  \"vrij (40m, 2e antenne)\",\n            \"0x21-3\":  \"vrij (80m, 3e antenne)\",\n            \"0x21-7\":  \"vrij (160m, 3e antenne)\",\n            \"0x22-1\":  \"reserve (defect?)\",\n            \"0x22-6\":  \"reserve\",\n            \"0x22-10\": \"1850 kHz (niet nodig)\",\n            \"0x22-11\": \"vrij\",\n            \"0x22-12\": \"vrij\",\n            \"0x22-13\": \"vrij\",\n            \"0x22-14\": \"vrij\",\n            \"0x22-15\": \"144 MHz transverter\",\n            \"0x22-16\": \"432 MHz transverter\"\n        }\n    }\n};\n\n// Ingebouwde standaardconfiguratie: wordt gebruikt tot (en als) het bestand\n// antenna-manager.json niet gelezen kan worden. Normaal gebruik je het bestand.\n// ---------------------------------------------------------------------\n// PAD VAN HET CONFIGURATIEBESTAND - dit is de ENIGE plek waar het pad staat.\n// ---------------------------------------------------------------------\nconst CONFIG_PATH = \"/home/pi/.node-red/antenna-manager.json\";\nflow.set(\"configPath\", CONFIG_PATH);\n\nmsg.source = \"default\";\nmsg.payload = config;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 330,
+        "y": 260,
+        "wires": [
+            [
+                "ff90ccdb8483fd05",
+                "1418d4e97de3aa4a"
+            ]
+        ]
+    },
+    {
+        "id": "cb43548cd0199cab",
+        "type": "function",
+        "z": "796d01170d5243ca",
+        "name": "Dashboard Data Builder",
+        "func": "// Versie van de Antenna Manager (staat bovenin het dashboard)\nconst VERSIE = \"3.0\", DATUM = \"20-12-2026\";\n\nconst s   = msg.payload;\nconst cfg = flow.get(\"config\");\n\nif (!cfg || !s) return null;\n\nconst prof = cfg.profiles[s.profile] || { antennas: [] };\n\n// antennes die in dit profiel beschikbaar zijn (volgorde uit de configuratie)\nconst avail = Object.keys(cfg.antennas).filter(a => prof.antennas.indexOf(a) !== -1);\n\nconst short = a => cfg.antennas[a].short || a;\n\nconst radioView = r => ({\n    band: (r && r.band) || \"—\",\n    antenna: (r && r.selected && r.selected.length)\n        ? r.selected.filter(a => cfg.antennas[a]).map(short).join(\" + \") : \"—\",\n    mode: (r && r.mode) || \"AUTO\",\n    rx: (cfg.rx && Object.keys(cfg.rx).length)\n        ? (cfg.rx[r && r.rx] ? cfg.rx[r.rx].short\n           : (r && r.rxPort) ? r.rxPort                                   // poort die niet in \"rx\" staat\n           : cfg.rx[Object.keys(cfg.rx)[0]].short) : \"\"\n});\n\n// ---- wie gebruikt welke antenne ------------------------------------\n\nconst use = {};\navail.forEach(a => { use[a] = []; });\n\n[1, 2].forEach(n => {\n    const r = s[\"radio\" + n];\n    if (!r || !r.selected) return;\n\n    r.selected.forEach(a => {\n        if (use[a]) use[a].push(\"R\" + n + \" \" + r.band);\n    });\n});\n\nconst cable = Object.assign({ errors: [], slices: {}, pending: {}, log: [] }, flow.get(\"cableInfo\"));\n\n// ---- USB-kabels: per antenne met \"kabel\" de slice die hij volgt ------\nconst srMap = flow.get(\"sliceRadio\") || { 0: 1, 1: 2 };\nconst letterOf = n => \"ABCDEFGH\".charAt(Number(Object.keys(srMap).find(k => srMap[k] === n)));\nconst cableList = avail.filter(a => cfg.antennas[a].kabel).map(a => {\n    const sl = cable.slices[a], p = cable.pending[a];\n    const u = [1, 2].find(n => ((s[\"radio\" + n] || {}).selected || []).indexOf(a) !== -1);\n    let text, st = \"\";\n    if (!sl) { text = \"onbekend\"; st = \"bad\"; }\n    else if (p) { text = sl + \" → \" + p + \" …\"; st = \"wait\"; }\n    else if (!u) text = sl + \" (vrij)\";\n    else if (sl === letterOf(u)) { text = sl + \" = Radio \" + u + \" ✓\"; st = \"ok\"; }\n    else { text = sl + \", moet \" + letterOf(u) + \" worden\"; st = \"bad\"; }\n    return { short: short(a), text: text, st: st };\n});\n\nconst antennaStatus = avail.map(a => ({\n    short: short(a),\n    use: use[a].length > 0,\n    who: (use[a].length ? use[a].join(\", \") : \"vrij\") +\n         (cfg.antennas[a].slice ? \" [\" + cfg.antennas[a].slice + \"]\" : \"\")       // [A] = vast op slice A (USB-kabels: eigen blok)\n}));\n\n// ---- knoppen: staan voor de ACTIEVE radio ---------------------------\n\nconst act   = s.activeRadio === 2 ? 2 : 1;\nconst ar    = s[\"radio\" + act] || {};\nconst other = s[\"radio\" + (act === 1 ? 2 : 1)] || {};\nconst mine   = ar.selected || [];\nconst theirs = other.selected || [];\n\nconst onBand = a => !!(ar.band && cfg.antennas[a].bands[ar.band]);\nconst sliceRadio = flow.get(\"sliceRadio\") || { 0: 1, 1: 2 };\nconst locked = a => {                            // vast op de slice van de andere radio\n    const sl = cfg.antennas[a].slice;\n    const v = sl ? sliceRadio[\"ABCDEFGH\".indexOf(sl)] : null;\n    return !!v && v !== act;\n};\nconst busy = a => !!cfg.antennas[a].exclusive && theirs.indexOf(a) !== -1;\n\nconst buttons = avail.map(a => ({\n    name: a,\n    short: short(a),\n    on: mine.indexOf(a) !== -1 && ar.mode === \"MANUAL\",\n    enabled: onBand(a) && !busy(a) && !locked(a)\n}));\n\n// combinaties (numpad 4-7): alleen als er minstens 2 antennes in zitten\nconst roles = [1, 2, 3].map(slot =>\n    avail.find(a => cfg.antennas[a].slot === slot && onBand(a)) || null\n);\nconst combos = [];\nconst seen = {};\n\n[[\"4\", [0, 1]], [\"5\", [0, 2]], [\"6\", [1, 2]], [\"7\", [0, 1, 2]]].forEach(c => {\n    const ants = c[1].map(i => roles[i]).filter(Boolean);\n    const label = ants.map(short).join(\" + \");\n    if (ants.length < 2 || seen[label]) return;\n    seen[label] = true;\n\n    combos.push({\n        digit: c[0],\n        label: label,\n        on: ar.mode === \"MANUAL\" &&\n            ants.length === mine.length &&\n            ants.every(a => mine.indexOf(a) !== -1),\n        enabled: !ants.some(busy) && !ants.some(locked)\n    });\n});\n\nconst rxNames = Object.keys(cfg.rx || {});\nconst rxR = s.rxTarget === \"other\" ? (act === 2 ? 1 : 2) : act;\nconst rr = s[\"radio\" + rxR] || {};\nconst rxButtons = rxNames.map((name, i) => ({\n    name: name,\n    short: cfg.rx[name].short + (cfg.rx[name].key ? \" (\" + cfg.rx[name].key + \")\" : \"\"),\n    on: (rr.rx && cfg.rx[rr.rx] ? rr.rx : (rr.rxPort ? null : rxNames[0])) === name\n}));\n\nconst profiles = Object.keys(cfg.profiles).map(p => ({\n    id: p,\n    label: cfg.profiles[p].label || p,\n    on: p === s.profile\n}));\n\nmsg.payload = {\n    profile: s.profile || \"-\",\n    profileLabel: (cfg.profiles[s.profile] && cfg.profiles[s.profile].label) || s.profile || \"-\",\n    activeRadio: act,\n    lastChangedRadio: s.lastChangedRadio || \"-\",\n\n    radio1: radioView(s.radio1),\n    radio2: radioView(s.radio2),\n\n    antennaStatus: antennaStatus,\n    cables: { list: cableList, log: cable.log || [] },\n\n    info: s.info || \"\",\n    error: [s.warn, s.error].concat(cable.errors).filter(Boolean).join(\"; \"),\n\n    config: (function () {\n        const c = flow.get(\"configStatus\") || {};\n        return { ok: c.ok !== false, text: c.text || \"\", time: c.time || \"\", errors: c.errors || [] };\n    })(),\n\n    versie: \"v\" + VERSIE + \" · \" + DATUM,\n    streamdeck: !!(flow.get(\"streamdeck\") || {}).on,\n\n    ui: { buttons: buttons, combos: combos, profiles: profiles, rx: rxButtons, rxRadio: rxR, rxOther: s.rxTarget === \"other\" }\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 940,
+        "y": 340,
+        "wires": [
+            [
+                "d20d393d1897ae74",
+                "d623fbdb75e89314"
+            ]
+        ]
+    },
+    {
+        "id": "d20d393d1897ae74",
+        "type": "debug",
+        "z": "796d01170d5243ca",
+        "name": "debug Data Builder",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1190,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "12adc0959639335e",
+        "type": "debug",
+        "z": "796d01170d5243ca",
+        "name": "debug Toestand",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 940,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "6d8c2b556538eb48",
+        "type": "function",
+        "z": "796d01170d5243ca",
+        "name": "Antenna Manager",
+        "func": "// =====================================================================\n// ANTENNA MANAGER - de enige plek waar beslist wordt welke antenne(s)\n// welke radio krijgt. Antennes, profielen en relais: zie \"Init configuratie\".\n//\n// Ingang (msg.topic):\n//   \"radio\"   payload {radio, freq, activeRadio}   (van N1MM)\n//   \"manual\"  payload \"<antennenaam>\"              (knop; actieve radio)\n//   \"numpad\"  payload \"0\"..\"9\" of \".\"              (numpad of knop; actieve radio)\n//             met msg.radio 1 of 2: voor die radio (Stream Deck)\n//   \"profile\" payload \"<profielnaam>\"              (dropdown)\n//   \"auto\"    payload n.v.t.                       (AUTO-knop)\n//   \"focus\"   payload 1 of 2                       (klik op de kaart van een radio)\n//   \"radio-off\" payload {radio}                    (Flex: slice van die radio gesloten)\n//   \"streamdeck\" payload true/false                (Stream Deck verbonden of weg: dashboard verversen)\n//   \"manual\" en \"rx\" kennen ook msg.radio (anders de actieve radio)\n//\n// Uitgang 1: volledige toestand (dashboard, relais)\n// Uitgang 2: één bericht per antennewissel {radio, band, antenna, previous}\n// =====================================================================\n\nconst cfg = flow.get(\"config\");\nif (!cfg) {\n    node.warn(\"Configuratie nog niet geladen (Init configuratie)\");\n    return null;\n}\n\nconst clone = o => JSON.parse(JSON.stringify(o));\n\n// ---------------------------------------------------------------------\n// Toestand ophalen (op een kopie werken, aan het eind terugschrijven)\n//   selected = lijst met antennes die de radio nu gebruikt\n//   manual   = lijst met handmatig gekozen antennes (alleen bij MANUAL)\n// ---------------------------------------------------------------------\n\nfunction radioState(r) {\n    r = r || {};\n    const known = a => !!cfg.antennas[a];          // antenne kan uit de config verdwenen zijn\n    const manual = Array.isArray(r.manual) ? r.manual.filter(known) : [];\n    return {\n        band: r.band || null,\n        freq: r.freq || null,\n        mode: (r.mode === \"MANUAL\" && manual.length) ? \"MANUAL\" : \"AUTO\",\n        manual: manual,\n        selected: Array.isArray(r.selected) ? r.selected.filter(known) : [],\n        rx: (typeof r.rx === \"string\" && cfg.rx && cfg.rx[r.rx]) ? r.rx : null,    // gekozen ontvangstantenne\n        rxPort: typeof r.rxPort === \"string\" ? r.rxPort : null                       // poort volgens de Flex (rxant)\n    };\n}\n\nconst old = flow.get(\"station\") || {};\n\n// Het profiel wordt bewaard in een klein bestand naast antenna-manager.json,\n// zodat het een herstart van Node-RED of de Pi overleeft.\nconst PROFIEL_PAD = String(flow.get(\"configPath\") || \"/home/pi/.node-red/antenna-manager.json\")\n    .replace(/\\.json$/i, \"\") + \"-profiel.json\";\nlet bewaard = null;\nif (!flow.get(\"station\")) {\n    try { bewaard = JSON.parse(fs.readFileSync(PROFIEL_PAD, \"utf8\")).profile; } catch (e) { /* nog geen bestand */ }\n}\n\nconst st = {\n    profile: cfg.profiles[old.profile] ? old.profile\n           : (bewaard && cfg.profiles[bewaard]) ? bewaard\n           : (cfg.profiles.winter ? \"winter\" : Object.keys(cfg.profiles)[0]),\n    activeRadio: old.activeRadio === 2 ? 2 : 1,\n    lastChangedRadio: old.lastChangedRadio === 2 ? 2 : 1,\n    rxTarget: old.rxTarget === \"other\" ? \"other\" : \"focus\",     // RX-keuze (8/9) geldt voor de focusradio of de andere\n    radio1: radioState(old.radio1),\n    radio2: radioState(old.radio2),\n    info: old.info || \"\",\n    error: old.error || \"\",\n    warn: \"\"                                 // geweigerde keuze: rode melding tot de volgende gebeurtenis\n};\n\n// ---------------------------------------------------------------------\n// Hulpfuncties\n// ---------------------------------------------------------------------\n\nconst R = n => st[\"radio\" + n];\nconst otherRadio = n => (n === 1 ? 2 : 1);\nconst profileDef = () => cfg.profiles[st.profile] || { antennas: [], defaults: {} };\nconst inProfile = a => profileDef().antennas.indexOf(a) !== -1;\nconst isExclusive = a => !!(cfg.antennas[a] && cfg.antennas[a].exclusive);\n\n// Vaste slice: antenne met \"slice\" hoort bij één radio, omdat de USB-kabel van de\n// Flex altijd de frequentie van die slice doorgeeft. Zonder \"slice\" = vrij.\nconst SLICE_RADIO = flow.get(\"sliceRadio\") || { 0: 1, 1: 2 };\nconst radioOfAnt = a => {\n    const sl = cfg.antennas[a] && cfg.antennas[a].slice;\n    return sl ? (SLICE_RADIO[\"ABCDEFGH\".indexOf(sl)] || null) : null;\n};\nconst sliceOk = (a, n) => { const v = radioOfAnt(a); return v === null || v === n; };\nconst sliceText = a => a + \" zit vast op slice \" + cfg.antennas[a].slice + \" (Radio \" + radioOfAnt(a) + \")\";\n\n// antennes die radio n op deze band en in dit profiel mag gebruiken,\n// in voorkeursvolgorde (= volgorde in de configuratie)\nconst allowedOn = (band, n) => Object.keys(cfg.antennas).filter(a =>\n    cfg.antennas[a].bands[band] && inProfile(a) && sliceOk(a, n)\n);\n\nconst defaultFor = (band, n) => {\n    const allowed = allowedOn(band, n);\n    const d = (profileDef().defaults || {})[band];\n    return (d && allowed.indexOf(d) !== -1) ? d : (allowed[0] || null);\n};\n\n// numpad: nummer 1, 2, 3 -> antenne op deze band (alleen als in dit profiel)\nconst rolesFor = band => [1, 2, 3].map(slot =>\n    Object.keys(cfg.antennas).find(a =>\n        cfg.antennas[a].slot === slot && cfg.antennas[a].bands[band] && inProfile(a)\n    ) || null\n);\n\nfunction bandOf(freq) {\n    for (const b of cfg.bands) {\n        if (freq >= b.min && freq <= b.max) return b.name;\n    }\n    return null;\n}\n\n// Handtekening van de frequentiebereiken (extra relais) binnen een band:\n// verandert alleen als je een bereikgrens oversteekt.\nfunction zoneSig(band, freq) {\n    if (!band || !freq) return \"\";\n    const khz = freq / 100;\n    let s = \"\";\n    Object.keys(cfg.antennas).forEach(a => {\n        ((cfg.antennas[a].extras || {})[band] || []).forEach(x => {\n            s += (khz >= x.van && khz < x.tot) ? \"1\" : \"0\";\n        });\n    });\n    return s;\n}\n\nfunction describe(changes) {\n    return changes.map(c =>\n        \"Radio\" + c.radio + \": \" + (c.previous || \"-\") + \" -> \" + (c.antenna || \"-\")\n    ).join(\"; \");\n}\n\n// ---------------------------------------------------------------------\n// resolve(): bepaalt voor beide radio's de antenne(s).\n//\n//   Voorrang (hoog -> laag):\n//     1. radio in MANUAL\n//     2. radio waarvan de band NIET net wijzigde (houdt zijn antenne)\n//     3. radio waarvan de band net wijzigde\n//   Bij reset (AUTO-knop / profielwissel): iedereen terug naar AUTO,\n//   defaults uit het profiel, de ACTIEVE radio gaat voor.\n//\n//   AUTO: één antenne = eerste kandidaat die op de band mag en niet door\n//         een radio met hogere voorrang is bezet.\n//   MANUAL: de gekozen antennes (kan er meer dan één zijn).\n// ---------------------------------------------------------------------\n\nfunction resolve(opts) {\n    const mover = opts.mover || null;\n    const reset = !!opts.reset;\n\n    if (reset) {\n        for (const n of [1, 2]) {\n            R(n).mode = \"AUTO\";\n            R(n).manual = [];\n        }\n    }\n\n    const rank = n => R(n).mode === \"MANUAL\" ? 0 : (n === mover ? 2 : 1);\n    const order = reset\n        ? (st.activeRadio === 2 ? [2, 1] : [1, 2])\n        : [1, 2].sort((a, b) => rank(a) - rank(b));\n\n    const taken = {};\n    const changes = [];\n    const errors = [];\n\n    for (const n of order) {\n        const r = R(n);\n        const before = r.selected.slice();\n        let after = [];\n\n        if (r.band) {\n            const allowed = allowedOn(r.band, n);\n            const free = a =>\n                a &&\n                allowed.indexOf(a) !== -1 &&\n                !(isExclusive(a) && taken[a]);\n\n            if (r.mode === \"MANUAL\") {\n                after = r.manual.filter(free);\n                if (after.length < r.manual.length) {\n                    errors.push(\"Handmatige keuze Radio\" + n + \" niet volledig mogelijk (\" + r.band + \")\");\n                }\n            } else {\n                const wanted = [];\n                if (!reset && n !== mover && before.length) wanted.push(before[0]);   // blijft zitten\n                wanted.push(defaultFor(r.band, n));\n                allowed.forEach(a => wanted.push(a));                                // fallback\n\n                const pick = wanted.find(free);\n                if (pick) {\n                    after = [pick];\n                } else {\n                    errors.push(\"Geen vrije antenne voor Radio\" + n + \" (\" + r.band + \")\");\n                }\n            }\n\n            after.forEach(a => { if (isExclusive(a)) taken[a] = n; });\n        }\n\n        if (after.join(\"+\") !== before.join(\"+\")) {\n            changes.push({\n                radio: n,\n                band: r.band,\n                antenna: after.join(\"+\") || null,\n                previous: before.join(\"+\") || null\n            });\n        }\n\n        r.selected = after;\n    }\n\n    changes.sort((a, b) => a.radio - b.radio);\n    st.error = errors.join(\"; \");\n\n    return changes;\n}\n\n// ---------------------------------------------------------------------\n// Afsluiten: opslaan (op één plek) en uitsturen\n// ---------------------------------------------------------------------\n\nfunction finish(info, changes, rxMsgs) {\n    st.info = info;\n\n    flow.set(\"station\", st);\n\n    if (st.profile !== old.profile) {\n        fs.writeFile(PROFIEL_PAD, JSON.stringify({ profile: st.profile, tijd: new Date().toISOString() }) + \"\\n\",\n            err => { if (err) node.warn(\"Profiel niet bewaard (\" + PROFIEL_PAD + \"): \" + err.message); });\n    }\n\n    return [\n        { topic: \"station\", payload: clone(st) },\n        changes.map(c => ({ topic: \"switch\", payload: c })),\n        rxMsgs && rxMsgs.length ? rxMsgs : null\n    ];\n}\n\n// keuze geweigerd: niets schakelen, alleen een rode melding\nfunction refuse(text) {\n    st.warn = text;\n    return finish(\"\", []);\n}\n\n// ---------------------------------------------------------------------\n// Ontvangstantenne (RX): per radio een keuze uit cfg.rx. Staat in het\n// bestand onder \"rx\"; numpadtoets 8 of 9 (nog eens drukken = terug naar de\n// eerste, de standaard). Stuurt \"rxant\" naar de Flex en schakelt eventuele relais.\n// ---------------------------------------------------------------------\nconst rxNames = () => Object.keys(cfg.rx || {});\nconst rxRadio = () => (st.rxTarget === \"other\" ? (st.activeRadio === 2 ? 1 : 2) : st.activeRadio);\n\nfunction setRx(n, name) {\n    if (!rxNames().length) return finish(\"Geen ontvangstantennes ingesteld ('rx' in het bestand)\", []);\n    if (!cfg.rx[name]) return finish(\"Onbekende ontvangstantenne: \" + name, []);\n\n    const def = rxNames()[0];\n    const nu = R(n).rx || (R(n).rxPort ? null : def);       // wat er nu echt gekozen is\n    if (nu === name && name !== def) name = def;        // nog eens: terug naar standaard\n    R(n).rx = name;\n    R(n).rxPort = cfg.rx[name].flex || R(n).rxPort;\n    st.lastChangedRadio = n;\n\n    const a = cfg.rx[name];\n    const msgs = a.flex ? [{ topic: \"rxant\", payload: { radio: n, ant: a.flex, name: name } }] : [];\n    return finish(\"Radio\" + n + \" ontvangst -> \" + name + (a.flex ? \" (\" + a.flex + \")\" : \"\"), [], msgs);\n}\n\n// ---------------------------------------------------------------------\n// Gebeurtenissen\n// ---------------------------------------------------------------------\n\nconst p = msg.payload;\nconst doelRadio = (msg.radio === 1 || msg.radio === 2) ? msg.radio : null;   // Stream Deck: vaste radio\n\n// --- Radio-update van N1MM ------------------------------------------\n\nif (msg.topic === \"radio\") {\n    const n = p.radio;\n    if (n !== 1 && n !== 2) return null;\n\n    let activeChanged = false;\n    if ((p.activeRadio === 1 || p.activeRadio === 2) && st.activeRadio !== p.activeRadio) {\n        st.activeRadio = p.activeRadio;\n        activeChanged = true;\n    }\n\n    const band = bandOf(p.freq);\n    const r = R(n);\n\n    // Zelfde band: antenne ongemoeid, maar de frequentie onthouden en\n    // alleen doorsturen als er een frequentiegrens (extra relais) is gepasseerd\n    let zoneChanged = false;\n    if (band && band === r.band) {\n        zoneChanged = zoneSig(band, r.freq) !== zoneSig(band, p.freq);\n        if (r.freq !== p.freq) { r.freq = p.freq; flow.set(\"station\", st); }\n    }\n\n    // Buiten de ondersteunde banden, of zelfde band\n    if (!band || band === r.band) {\n        if (!activeChanged && !zoneChanged) return null;\n        return finish(st.info, []);       // alleen dashboard/relais verversen\n    }\n\n    r.band = band;\n    r.freq = p.freq;\n    r.mode = \"AUTO\";                      // bandwissel heft handmatige keuze op\n    r.manual = [];\n    st.lastChangedRadio = n;\n\n    const changes = resolve({ mover: n });\n    return finish(describe(changes), changes);\n}\n\n// --- Slice van een radio gesloten (Flex): antennes vrijgeven, focus naar de andere ---\n\nif (msg.topic === \"radio-off\") {\n    const n = p && p.radio;\n    if (n !== 1 && n !== 2) return null;\n    const r = R(n);\n    const focus = st.activeRadio === n && R(otherRadio(n)).band;\n    if (!r.band && !focus) return null;\n    r.band = null; r.freq = null; r.mode = \"AUTO\"; r.manual = [];\n    if (focus) st.activeRadio = otherRadio(n);\n    const changes = resolve({});\n    return finish(\"Radio\" + n + \": slice gesloten, antennes vrij\" + (focus ? \", focus naar Radio \" + st.activeRadio : \"\"), changes);\n}\n\n// --- Ontvangstantenne volgens de Flex (opstarten of gewijzigd in SmartSDR) ---\n\nif (msg.topic === \"rxant-status\") {\n    const n = p && p.radio, ant = p && String(p.ant || \"\");\n    if ((n !== 1 && n !== 2) || !ant) return null;\n    const name = rxNames().find(k => cfg.rx[k].flex === ant) || null;\n    if (R(n).rx === name && R(n).rxPort === ant) return null;\n    R(n).rx = name;\n    R(n).rxPort = ant;\n    return finish(st.info, []);\n}\n\n// --- Focus zelf kiezen (klik op de kaart van een radio) ---\n\nif (msg.topic === \"focus\") {\n    const n = Number(p);\n    if ((n !== 1 && n !== 2) || st.activeRadio === n) return null;\n    st.activeRadio = n;\n    return finish(\"Focus -> Radio \" + n, []);\n}\n\n// --- USB-kabel gewijzigd (van de Flex-node): alleen dashboard verversen ---\n\nif (msg.topic === \"cable\" || msg.topic === \"streamdeck\") {\n    st.warn = old.warn || \"\";\n    return finish(st.info, []);\n}\n\n// --- Ontvangstantenne (dashboardknop, actieve radio) ------------------\n\nif (msg.topic === \"rx\") {\n    return setRx(doelRadio || rxRadio(), String(p));\n}\n\n// --- Handmatige keuze van één antenne (actieve radio) ---------------\n\nif (msg.topic === \"manual\") {\n    const n = doelRadio || st.activeRadio;\n    const r = R(n);\n    const ant = p;\n\n    if (!r.band) {\n        return finish(\"Radio \" + n + \" heeft nog geen band\", []);\n    }\n    if (allowedOn(r.band, n).indexOf(ant) === -1) {\n        const opBand = cfg.antennas[ant] && cfg.antennas[ant].bands[r.band];\n        if (opBand && inProfile(ant)) return refuse(sliceText(ant) + \", niet gekozen voor Radio \" + n);\n        return finish(\n            (opBand && !inProfile(ant))\n                ? ant + \" is niet beschikbaar in profiel \" + (profileDef().label || st.profile)\n                : ant + \" niet toegestaan op \" + r.band,\n            []\n        );\n    }\n    if (isExclusive(ant) && R(otherRadio(n)).selected.indexOf(ant) !== -1) {\n        return finish(ant + \" is al in gebruik door Radio \" + otherRadio(n), []);\n    }\n\n    r.mode = \"MANUAL\";\n    r.manual = [ant];\n    st.lastChangedRadio = n;\n\n    const changes = resolve({ mover: n });\n    return finish(\"Radio\" + n + \" handmatig -> \" + ant, changes);\n}\n\n// --- Numpad (actieve radio): 0 = AUTO, 1-3 enkel, 4-7 combinaties ---\n\nif (msg.topic === \"numpad\") {\n    const n = doelRadio || st.activeRadio;\n    const r = R(n);\n    const key = String(p).trim();\n\n    // 8 of 9: ontvangstantenne (zie \"rx\" in het bestand); geldt voor rxRadio()\n    const rxName = rxNames().find(k => cfg.rx[k].key === key);\n    if (rxName) return setRx(doelRadio || rxRadio(), rxName);\n\n    // punt: RX-keuze wisselt tussen focusradio en de andere radio (SO2R)\n    if (key === \".\") {\n        st.rxTarget = st.rxTarget === \"other\" ? \"focus\" : \"other\";\n        return finish(\"RX-keuze (8/9) geldt nu voor \" + (st.rxTarget === \"other\" ? \"de ANDERE radio (Radio \" + rxRadio() + \")\" : \"de FOCUSradio (Radio \" + rxRadio() + \")\"), []);\n    }\n\n    if (key === \"0\") {\n        r.mode = \"AUTO\";\n        r.manual = [];\n        st.lastChangedRadio = n;\n\n        const changes = resolve({ mover: n });\n        return finish(\n            \"Radio\" + n + \" numpad 0 -> AUTO\" + (changes.length ? \" | \" + describe(changes) : \"\"),\n            changes\n        );\n    }\n\n    // nummer -> welke antennes (index in config.roles)\n    const bits = {\n        \"1\": [0], \"2\": [1], \"3\": [2],\n        \"4\": [0, 1], \"5\": [0, 2], \"6\": [1, 2], \"7\": [0, 1, 2]\n    }[key];\n\n    if (!bits) return null;               // 8 en 9: niet in gebruik\n\n    if (!r.band) {\n        return finish(\"Radio \" + n + \" heeft nog geen band\", []);\n    }\n\n    const roles = rolesFor(r.band);\n    const ants = bits.map(i => roles[i]).filter(Boolean);\n    const missing = bits.filter(i => !roles[i]).map(i => i + 1);\n\n    if (!ants.length) {\n        return finish(\"Numpad \" + key + \": geen antenne op \" + r.band + \" in dit profiel\", []);\n    }\n\n    const locked = ants.filter(a => !sliceOk(a, n));\n    if (locked.length) {\n        return refuse(\"Numpad \" + key + \": \" + locked.map(sliceText).join(\", \") + \", niet gekozen voor Radio \" + n);\n    }\n\n    const busy = ants.filter(a =>\n        isExclusive(a) && R(otherRadio(n)).selected.indexOf(a) !== -1\n    );\n    if (busy.length) {\n        return finish(busy.join(\", \") + \" is al in gebruik door Radio \" + otherRadio(n), []);\n    }\n\n    r.mode = \"MANUAL\";\n    r.manual = ants;\n    st.lastChangedRadio = n;\n\n    const changes = resolve({ mover: n });\n    return finish(\n        \"Radio\" + n + \" numpad \" + key + \" -> \" + ants.join(\" + \") +\n        (missing.length ? \" (\" + missing.join(\",\") + \" n.v.t. op \" + r.band + \")\" : \"\"),\n        changes\n    );\n}\n\n// --- Configuratie (her)geladen: alles opnieuw bepalen ----------------\n\nif (msg.topic === \"reload\") {\n    const cs = flow.get(\"configStatus\") || {};\n\n    // handmatige keuze die door een (nieuwe) vaste slice niet meer mag: terug naar AUTO\n    for (const n of [1, 2]) {\n        if (R(n).mode === \"MANUAL\" && R(n).manual.some(a => !sliceOk(a, n))) {\n            R(n).mode = \"AUTO\";\n            R(n).manual = [];\n        }\n    }\n\n    const changes = resolve({});\n    return finish(\n        cs.ok ? \"Configuratie geladen\" + (changes.length ? \" | \" + describe(changes) : \"\") : st.info,\n        changes\n    );\n}\n\n// --- Profielwissel ----------------------------------------------------\n\nif (msg.topic === \"profile\") {\n    if (p === st.profile) return null;          // al actief: niets doen\n    if (!cfg.profiles[p]) {\n        return finish(\"Onbekend profiel: \" + p, []);\n    }\n\n    st.profile = p;\n\n    const changes = resolve({ reset: true });\n    return finish(\n        \"Profiel -> \" + p + (changes.length ? \" | \" + describe(changes) : \"\"),\n        changes\n    );\n}\n\n// --- AUTO-knop ----------------------------------------------------------\n\nif (msg.topic === \"auto\") {\n    const changes = resolve({ reset: true });\n    return finish(\n        \"AUTO refresh uitgevoerd\" + (changes.length ? \" | \" + describe(changes) : \"\"),\n        changes\n    );\n}\n\nreturn null;",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "fs",
+                "module": "fs"
+            }
+        ],
+        "x": 660,
+        "y": 380,
+        "wires": [
+            [
+                "cb43548cd0199cab",
+                "12adc0959639335e",
+                "9e707b3679a62592",
+                "509a942cfc196824"
+            ],
+            [
+                "b2b47a7bb5b57884"
+            ],
+            [
+                "9e707b3679a62592"
+            ]
+        ]
+    },
+    {
+        "id": "b2b47a7bb5b57884",
+        "type": "debug",
+        "z": "796d01170d5243ca",
+        "name": "debug Schakelopdracht",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 940,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "94b472d16338df1c",
+        "type": "ui_template",
+        "z": "796d01170d5243ca",
+        "group": "641a26f9c3578bdd",
+        "name": "Relais dashboard",
+        "order": 1,
+        "width": "12",
+        "height": "14",
+        "format": "<style>\n  .rv        { font-family: Arial; font-size: 11px; padding: 4px; }\n  .rv-grid   { display: grid; gap: 4px; align-items: stretch; }\n  .rv-head   { font-weight: bold; text-align: center; font-size: 11px; padding: 2px 0; opacity: .8; }\n  .rv-band   { font-weight: bold; font-size: 13px; display: flex; align-items: center; }\n  .rv-cell   { border: 1px solid #bbb; border-radius: 4px; padding: 3px; background: #eee; color: #666; min-height: 30px; }\n  .rv-cell.empty { border: 1px dashed #ccc; background: transparent; }\n  .rv-chip   { border-radius: 3px; padding: 1px 4px; margin: 1px 0; line-height: 1.3; background: rgba(0,0,0,.06); white-space: nowrap; }\n  .rv-chip.on { background: #2e9d4a; color: #fff; font-weight: bold; }\n  .rv-chip.extra { border-left: 3px solid #e0a000; }\n  .rv-sect   { margin: 10px 0 4px; font-weight: bold; font-size: 12px; }\n  .rv-oth    { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }\n  .rv-o      { border: 1px dashed #bbb; border-radius: 4px; padding: 3px 5px; color: #888; line-height: 1.3; }\n  .rv-o.dim  { opacity: .45; }\n  .rv-hint   { color: #888; margin-bottom: 6px; }\n</style>\n\n<div class=\"rv\">\n\n  <div class=\"rv-hint\">\n    groen = aan, grijs = uit, oranje streepje = extra relais voor dit frequentiegebied,\n    gestippeld = niet bestuurd door de manager &nbsp;&middot;&nbsp; {{msg.payload.aan}} relais aan\n  </div>\n\n  <div class=\"rv-grid\" ng-style=\"{'grid-template-columns': '40px repeat(' + msg.payload.cols + ', 1fr) 62px'}\">\n\n    <div></div>\n    <div class=\"rv-head\" ng-repeat=\"a in msg.payload.antennas\">{{a.name}}</div>\n    <div class=\"rv-head\">Balun</div>\n\n    <span style=\"display: contents\" ng-repeat=\"row in msg.payload.rows\">\n\n      <div class=\"rv-band\">{{row.band}}</div>\n\n      <div class=\"rv-cell\" ng-class=\"{empty: c.empty}\" ng-repeat=\"c in row.cells track by $index\">\n        <div class=\"rv-chip\" ng-repeat=\"r in c.relays\" ng-class=\"{on: r.on, extra: r.extra}\">\n          {{r.label}} <span style=\"opacity:.75\">{{r.short}}</span>\n        </div>\n      </div>\n\n      <div class=\"rv-cell\" ng-class=\"{empty: !row.balun}\">\n        <div class=\"rv-chip\" ng-if=\"row.balun\" ng-class=\"{on: row.balun.on}\">{{row.balun.short}}</div>\n      </div>\n\n    </span>\n  </div>\n\n  <div class=\"rv-sect\">Overige relais (niet door de manager bestuurd)</div>\n  <div class=\"rv-oth\">\n    <div class=\"rv-o\" ng-class=\"{dim: o.label === '-'}\" ng-repeat=\"o in msg.payload.others\">\n      <b>{{o.short}}</b> {{o.label}}\n    </div>\n  </div>\n\n</div>\n",
+        "storeOutMessages": true,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1390,
+        "y": 540,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "36d54ea1ecb7da39",
+        "type": "udp in",
+        "z": "796d01170d5243ca",
+        "name": "Numpad (poort 12081)",
+        "iface": "",
+        "port": "12081",
+        "ipv": "udp4",
+        "multicast": "false",
+        "group": "",
+        "datatype": "utf8",
+        "x": 110,
+        "y": 200,
+        "wires": [
+            [
+                "3076620328d4b2bb"
+            ]
+        ]
+    },
+    {
+        "id": "3076620328d4b2bb",
+        "type": "function",
+        "z": "796d01170d5243ca",
+        "name": "Numpad decoder",
+        "func": "// Python-script stuurt één cijfer per UDP-pakket\nconst s = String(msg.payload).trim();\n\nif (!/^[0-9.]$/.test(s)) return null;\n\nmsg.topic = \"numpad\";\nmsg.payload = s;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 330,
+        "y": 200,
+        "wires": [
+            [
+                "6d8c2b556538eb48"
+            ]
+        ]
+    },
+    {
+        "id": "d623fbdb75e89314",
+        "type": "ui_template",
+        "z": "796d01170d5243ca",
+        "group": "b3a7f0c2d1e456b0",
+        "name": "Antenna Manager dashboard",
+        "order": 1,
+        "width": "6",
+        "height": "18",
+        "format": "<style>\n  .am { font-family: inherit; font-size: 13px; line-height: 1.3; padding: 2px; }\n  .am * { box-sizing: border-box; }\n\n  .am .hd   { display: flex; justify-content: space-between; align-items: center;\n              flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }\n  .am .ttl  { font-size: 15px; font-weight: 600; }\n  .am .tag  { font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-left: 4px;\n              background: rgba(127,127,127,.2); white-space: nowrap; }\n  .am .ver  { font-size: 11px; font-weight: 400; opacity: .6; margin-left: 4px; }\n  .am .tag.sd { background: #2e9d4a; color: #fff; }\n\n  .am .two  { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }\n  .am .card { border: 1px solid rgba(127,127,127,.35); border-radius: 8px;\n              padding: 7px 10px; background: rgba(127,127,127,.07); }\n  .am .card { cursor: pointer; }\n  .am .card.act { border-color: #2e9d4a; box-shadow: 0 0 0 1px #2e9d4a inset; }\n  .am .rl   { font-size: 11px; letter-spacing: .06em; text-transform: uppercase;\n              opacity: .75; display: flex; justify-content: space-between; }\n  .am .band { font-size: 22px; font-weight: 700; line-height: 1.15; }\n  .am .ant  { font-size: 13px; min-height: 1.3em; }\n  .am .mode { display: inline-block; font-size: 10px; font-weight: 700; margin-top: 4px;\n              padding: 1px 7px; border-radius: 9px; background: rgba(127,127,127,.28); }\n  .am .mode.man { background: #e08a00; color: #fff; }\n\n  .am .sec  { font-size: 11px; letter-spacing: .06em; text-transform: uppercase;\n              opacity: .65; margin: 12px 0 5px; }\n  .am .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 5px; }\n  .am .chip { border: 1px solid rgba(127,127,127,.3); border-radius: 6px; padding: 3px 7px;\n              font-size: 12px; display: flex; justify-content: space-between; gap: 6px; }\n  .am .chip.use { background: #2e9d4a; border-color: #2e9d4a; color: #fff; }\n\n  .am .chip.ok   { background: #2e9d4a; border-color: #2e9d4a; color: #fff; }\n  .am .chip.wait { background: #e08a00; border-color: #e08a00; color: #fff; }\n  .am .chip.bad  { border-color: #d33; color: #d33; font-weight: 600; }\n  .am .klog { font-size: 11px; opacity: .8; font-family: Consolas, Menlo, monospace; margin-top: 3px; }\n\n  .am .note { margin-top: 8px; font-size: 12px; min-height: 1.3em; }\n  .am .ok   { color: #2e9d4a; }\n  .am .err  { color: #d33; font-weight: 600; }\n\n  .am .btns { display: flex; flex-wrap: wrap; gap: 5px; }\n  .am button { font: inherit; font-size: 12px; line-height: 1; padding: 7px 10px;\n               border-radius: 6px; border: 1px solid rgba(127,127,127,.45);\n               background: rgba(127,127,127,.15); color: inherit; cursor: pointer; }\n  .am button:hover:not([disabled]) { background: rgba(127,127,127,.32); }\n  .am button.sel  { background: #2e9d4a; border-color: #2e9d4a; color: #fff; }\n  .am button.auto { border-color: #1f6fd1; }\n  .am button.prof.sel { background: #1f6fd1; border-color: #1f6fd1; }\n  .am button[disabled] { opacity: .3; cursor: default; }\n</style>\n\n<div class=\"am\">\n\n    <div class=\"hd\">\n        <span class=\"ttl\">📡 Antenna Manager <span class=\"ver\" ng-if=\"msg.payload.versie\">{{msg.payload.versie}}</span></span>\n        <span ng-if=\"msg.payload\">\n            <span class=\"tag\">Profiel: {{msg.payload.profileLabel}}</span>\n            <span class=\"tag\">Focus: Radio {{msg.payload.activeRadio}}</span>\n            <span class=\"tag sd\" ng-if=\"msg.payload.streamdeck\" title=\"De Stream Deck vraagt de status op\">Stream Deck ✓</span>\n        </span>\n    </div>\n\n    <div ng-if=\"!msg.payload\" class=\"note\">Wacht op gegevens van N1MM…</div>\n\n    <div ng-if=\"msg.payload\">\n\n        <!-- ================= INFORMATIE ================= -->\n\n        <div class=\"two\">\n            <div class=\"card\" ng-class=\"{act: msg.payload.activeRadio == 1}\" ng-click=\"send({topic: 'focus', payload: 1})\" title=\"Klik: focus op Radio 1\">\n                <div class=\"rl\"><span>Radio 1</span><span ng-if=\"msg.payload.activeRadio == 1\">● focus</span></div>\n                <div class=\"band\">{{msg.payload.radio1.band}}</div>\n                <div class=\"ant\">{{msg.payload.radio1.antenna}}</div>\n                <div class=\"ant\" ng-if=\"msg.payload.radio1.rx\">RX: {{msg.payload.radio1.rx}}</div>\n                <span class=\"mode\" ng-class=\"{man: msg.payload.radio1.mode == 'MANUAL'}\">{{msg.payload.radio1.mode == 'MANUAL' ? 'HANDMATIG' : 'AUTO'}}</span>\n            </div>\n\n            <div class=\"card\" ng-class=\"{act: msg.payload.activeRadio == 2}\" ng-click=\"send({topic: 'focus', payload: 2})\" title=\"Klik: focus op Radio 2\">\n                <div class=\"rl\"><span>Radio 2</span><span ng-if=\"msg.payload.activeRadio == 2\">● focus</span></div>\n                <div class=\"band\">{{msg.payload.radio2.band}}</div>\n                <div class=\"ant\">{{msg.payload.radio2.antenna}}</div>\n                <div class=\"ant\" ng-if=\"msg.payload.radio2.rx\">RX: {{msg.payload.radio2.rx}}</div>\n                <span class=\"mode\" ng-class=\"{man: msg.payload.radio2.mode == 'MANUAL'}\">{{msg.payload.radio2.mode == 'MANUAL' ? 'HANDMATIG' : 'AUTO'}}</span>\n            </div>\n        </div>\n\n        <div class=\"sec\">Antennes</div>\n        <div class=\"chips\">\n            <div class=\"chip\" ng-class=\"{use: a.use}\" ng-repeat=\"a in msg.payload.antennaStatus\">\n                <b>{{a.short}}</b><span>{{a.who}}</span>\n            </div>\n        </div>\n\n        <div class=\"sec\" ng-if=\"msg.payload.cables.list.length\">USB-kabels (slice die de antenne volgt)</div>\n        <div class=\"chips\" ng-if=\"msg.payload.cables.list.length\">\n            <div class=\"chip\" ng-class=\"c.st\" ng-repeat=\"c in msg.payload.cables.list\">\n                <b>{{c.short}}</b><span>{{c.text}}</span>\n            </div>\n        </div>\n        <div class=\"klog\" ng-repeat=\"l in msg.payload.cables.log track by $index\">{{l}}</div>\n\n        <div class=\"note ok\"  ng-if=\"msg.payload.info\">{{msg.payload.info}}</div>\n        <div class=\"note err\" ng-if=\"msg.payload.error\">{{msg.payload.error}}</div>\n        <div class=\"note err\" ng-repeat=\"e in msg.payload.config.errors\">⚠ {{e}}</div>\n\n        <!-- ================= KNOPPEN ================= -->\n\n        <div class=\"sec\">Radio {{msg.payload.activeRadio}}: antenne kiezen</div>\n        <div class=\"btns\">\n            <button ng-repeat=\"b in msg.payload.ui.buttons\"\n                    ng-class=\"{sel: b.on}\"\n                    ng-disabled=\"!b.enabled\"\n                    ng-click=\"send({topic: 'manual', payload: b.name})\">{{b.short}}</button>\n        </div>\n\n        <div class=\"sec\" ng-if=\"msg.payload.ui.combos.length\">Combinatie (balun gaat vanzelf aan)</div>\n        <div class=\"btns\">\n            <button ng-repeat=\"c in msg.payload.ui.combos\"\n                    ng-class=\"{sel: c.on}\"\n                    ng-disabled=\"!c.enabled\"\n                    ng-click=\"send({topic: 'numpad', payload: c.digit})\">{{c.label}}</button>\n        </div>\n\n        <div class=\"sec\" ng-if=\"msg.payload.ui.rx.length\">Radio {{msg.payload.ui.rxRadio}}: ontvangstantenne (numpad 8 en 9)</div>\n        <div class=\"btns\" ng-if=\"msg.payload.ui.rx.length\">\n            <button ng-repeat=\"x in msg.payload.ui.rx\"\n                    ng-class=\"{sel: x.on}\"\n                    ng-click=\"send({topic: 'rx', payload: x.name})\">{{x.short}}</button>\n            <button class=\"auto\" ng-click=\"send({topic: 'numpad', payload: '.'})\">RX-keuze voor: {{msg.payload.ui.rxOther ? 'andere radio' : 'focusradio'}} (punt)</button>\n        </div>\n\n        <div class=\"sec\">Automatisch</div>\n        <div class=\"btns\">\n            <button class=\"auto\" ng-click=\"send({topic: 'numpad', payload: '0'})\">Radio {{msg.payload.activeRadio}} → AUTO</button>\n            <button class=\"auto\" ng-click=\"send({topic: 'auto', payload: ''})\">Alles → AUTO</button>\n        </div>\n\n        <div class=\"sec\">Profiel</div>\n        <div class=\"btns\">\n            <button class=\"prof\" ng-repeat=\"p in msg.payload.ui.profiles\"\n                    ng-class=\"{sel: p.on}\"\n                    ng-click=\"send({topic: 'profile', payload: p.id})\">{{p.label}}</button>\n        </div>\n\n        <div class=\"sec\">Configuratie</div>\n        <div class=\"btns\">\n            <button ng-click=\"send({topic: 'reload-config', payload: ''})\">↻ herladen</button>\n            <span class=\"tag\" ng-class=\"{err: !msg.payload.config.ok}\">{{msg.payload.config.text}} {{msg.payload.config.time}}</span>\n        </div>\n\n    </div>\n</div>\n",
+        "storeOutMessages": true,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1190,
+        "y": 420,
+        "wires": [
+            [
+                "39b9f65140280d3a"
+            ]
+        ]
+    },
+    {
+        "id": "430c16f42ce8a813",
+        "type": "file in",
+        "z": "796d01170d5243ca",
+        "name": "antenna-manager.json",
+        "filename": "filename",
+        "filenameType": "msg",
+        "format": "utf8",
+        "chunk": false,
+        "sendError": false,
+        "encoding": "none",
+        "allProps": false,
+        "x": 1120,
+        "y": 120,
+        "wires": [
+            [
+                "ff90ccdb8483fd05"
+            ]
+        ]
+    },
+    {
+        "id": "ff90ccdb8483fd05",
+        "type": "function",
+        "z": "796d01170d5243ca",
+        "name": "Config laden",
+        "func": "// =====================================================================\n// CONFIG LADEN\n// Ingang:  object = ingebouwde standaard (Standaardconfiguratie)\n//          tekst  = inhoud van antenna-manager.json (of msg.error)\n// Bij een fout blijft de vorige configuratie actief.\n// Uitgang: msg naar de Antenna Manager (topic \"reload\")\n// =====================================================================\n\nconst saving = msg.topic === \"cfg-save\";      // tekst komt uit de editor op het dashboard\nconst DEFAULT_PATH = flow.get(\"configPath\") || \"/home/pi/.node-red/antenna-manager.json\";\n\nconst stamp = () => new Date().toLocaleTimeString(\"nl-NL\");\nconst hex = n => \"0x\" + n.toString(16);\n\nfunction status(ok, text, errors) {\n    flow.set(\"configStatus\", { ok: ok, text: text, errors: errors || [], time: stamp() });\n    node.status({ fill: ok ? \"green\" : \"red\", shape: \"dot\", text: text });\n}\n\n// ---- 1. default of bestand -----------------------------------------\n\n// Bij een fout tijdens OPSLAAN: niets wijzigen, melding terug naar de editor\nfunction bail(text, errors) {\n    if (saving) {\n        return [null, null, { topic: \"editor-reply\", payload: { errors: errors, info: \"\" } }];\n    }\n    status(false, text, errors);\n    return { topic: \"reload\", payload: \"\" };\n}\n\nlet config;\nconst fromFile = !!msg.error || typeof msg.payload === \"string\";   // standaard = object, bestand = tekst\n\nif (!fromFile) {\n    config = JSON.parse(JSON.stringify(msg.payload));\n    config.rx = config.rx || {};              // de ingebouwde standaard heeft geen ontvangstantennes\n    status(true, \"ingebouwde standaard\");\n}\nelse {\n    if (msg.error) {\n        const had = flow.get(\"config\") ? \"vorige/ingebouwde configuratie actief\" : \"geen configuratie\";\n        status(false, \"bestand niet gelezen\", [\"Bestand niet gelezen (\" + (msg.filename || DEFAULT_PATH) + \"): \" +\n            ((msg.error && msg.error.message) || msg.error) + \" - \" + had]);\n        return { topic: \"reload\", payload: \"\" };\n    }\n\n    let raw;\n    try {\n        raw = JSON.parse(String(msg.payload));\n    } catch (e) {\n        return bail(\"JSON-fout\", [\"Fout in de JSON (komma, aanhalingsteken of accolade?): \" + e.message + \" - oude configuratie blijft actief\"]);\n    }\n\n    try {\n        const relay = s => {\n            const m = /^\\s*(0x[0-9a-f]+)\\s*-\\s*(\\d+)\\s*(.*)$/i.exec(String(s));\n            if (!m) throw new Error(\"ongeldig relais '\" + s + \"' (verwacht bv. \\\"0x20-13\\\")\");\n            const p = [parseInt(m[1], 16), parseInt(m[2], 10)];\n            if (m[3].trim()) p.push(m[3].trim());\n            return p;\n        };\n        const keys = o => Object.keys(o || {}).filter(k => k.charAt(0) !== \"_\");\n\n        config = { bands: raw.bands, antennas: {}, profiles: {}, relays: {}, rx: {} };\n\n        keys(raw.antennas).forEach(name => {\n            const a = raw.antennas[name];\n            const bands = {};\n            keys(a.bands).forEach(b => { bands[b] = a.bands[b].map(relay); });\n            const extras = {};\n            keys(a.extras).forEach(b => {\n                extras[b] = (a.extras[b] || []).map(x => ({\n                    van: Number(x.van), tot: Number(x.tot), p: relay(x.relais)\n                }));\n            });\n            config.antennas[name] = {\n                short: a.short, exclusive: !!a.exclusive,\n                slot: (a.slot === undefined ? null : a.slot),\n                slice: (a.slice === undefined || a.slice === null) ? \"\" : String(a.slice).trim().toUpperCase(),\n                kabel: a.kabel ? String(a.kabel).trim() : \"\",\n                bands: bands, extras: extras\n            };\n        });\n\n        // ontvangstantennes (optioneel): naam -> {short, key (\"8\" of \"9\"), flex (ANT1, RX_A, ...), relais [..]}\n        keys(raw.rx).forEach(name => {\n            const r = raw.rx[name] || {};\n            config.rx[name] = {\n                short: r.short || name,\n                key: (r.key === undefined || r.key === null) ? \"\" : String(r.key),\n                flex: r.flex ? String(r.flex) : \"\",\n                relays: (r.relays || []).map(relay)\n            };\n        });\n\n        keys(raw.profiles).forEach(p => { config.profiles[p] = raw.profiles[p]; });\n\n        const rr = raw.relays || {};\n        config.relays.boards = (rr.boards || []).map(b => parseInt(b, 16));\n        config.relays.roles = rr.roles || [\"SM\", \"1x4\"];\n        config.relays.balun = {};\n        keys(rr.balun).forEach(b => { const p = relay(rr.balun[b]); config.relays.balun[b] = [p[0], p[1]]; });\n        config.relays.labels = {};\n        keys(rr.labels).forEach(k => { const p = relay(k); config.relays.labels[hex(p[0]) + \"-\" + p[1]] = rr.labels[k]; });\n    } catch (e) {\n        return bail(\"bestand onjuist\", [\"Fout in de configuratie: \" + e.message + \" - oude configuratie blijft actief\"]);\n    }\n}\n\n// ---- 2. controle -----------------------------------------------------\n\nconst problems = [];\nconst bandNames = (config.bands || []).map(b => b.name);\nconst used = {};\nconst kabels = {};\n\n// slices die bij een radio horen (indeling staat in \"Flex slices (reserve)\"), als letters: A, B\nconst sliceLetters = Object.keys(flow.get(\"sliceRadio\") || { 0: 1, 1: 2 }).map(i => \"ABCDEFGH\".charAt(Number(i)));\n\nif (!bandNames.length) problems.push(\"geen 'bands' ingevuld\");\nif (!config.relays.boards.length) problems.push(\"geen 'boards' ingevuld bij relays\");\n\nfunction claim(board, pin, who) {\n    if (config.relays.boards.indexOf(board) === -1 || !(pin >= 1 && pin <= 16)) {\n        problems.push(who + \": relais \" + hex(board) + \"-\" + pin + \" bestaat niet\");\n        return;\n    }\n    const k = hex(board) + \"-\" + pin;\n    if (used[k] && used[k] !== who) {\n        problems.push(\"relais \" + k + \" wordt dubbel gebruikt: \" + used[k] + \" en \" + who);\n    }\n    used[k] = who;\n}\n\nObject.keys(config.antennas).forEach(name => {\n    const a = config.antennas[name];\n\n    if (!a.short) problems.push(name + \": geen 'short' ingevuld\");\n    if (a.slot !== null && [1, 2, 3].indexOf(a.slot) === -1) problems.push(name + \": slot moet 1, 2, 3 of null zijn\");\n    if (a.slice && sliceLetters.indexOf(a.slice) === -1) problems.push(name + \": slice '\" + a.slice + \"' kan niet (kies \" + sliceLetters.join(\" of \") + \", of laat het veld weg)\");\n\n    if (a.kabel) {\n        if (!/^[A-Za-z0-9]+$/.test(a.kabel)) problems.push(name + \": kabel '\" + a.kabel + \"' is geen geldig serienummer\");\n        if (!a.exclusive) problems.push(name + \": een antenne met 'kabel' moet exclusive true zijn\");\n        if (kabels[a.kabel]) problems.push(\"kabel \" + a.kabel + \" dubbel: \" + kabels[a.kabel] + \" en \" + name);\n        kabels[a.kabel] = name;\n    }\n\n    Object.keys(a.bands).forEach(band => {\n        if (bandNames.indexOf(band) === -1) problems.push(name + \": onbekende band \" + band);\n        a.bands[band].forEach(p => claim(p[0], p[1], name + \" \" + band));\n\n        if (a.slot) {\n            Object.keys(config.antennas).forEach(other => {\n                const o = config.antennas[other];\n                if (other < name && o.slot === a.slot && o.bands[band]) {\n                    problems.push(\"numpad-slot \" + a.slot + \" dubbel op \" + band + \": \" + other + \" en \" + name);\n                }\n            });\n        }\n    });\n});\n\n// extra relais per frequentiebereik\nObject.keys(config.antennas).forEach(name => {\n    const a = config.antennas[name];\n    Object.keys(a.extras || {}).forEach(band => {\n        if (!a.bands[band]) problems.push(name + \": extras voor \" + band + \" maar de antenne heeft geen \" + band);\n        const list = a.extras[band];\n        list.forEach((x, i) => {\n            const who = name + \" \" + band + \" extra \" + (x.p[2] || hex(x.p[0]) + \"-\" + x.p[1]);\n            if (!(x.van >= 0) || !(x.tot > x.van)) problems.push(who + \": 'van' moet kleiner zijn dan 'tot' (kHz)\");\n            claim(x.p[0], x.p[1], who);\n            list.forEach((y, j) => {\n                if (j > i && x.van < y.tot && y.van < x.tot) problems.push(name + \" \" + band + \": frequentiebereiken \" + x.van + \"-\" + x.tot + \" en \" + y.van + \"-\" + y.tot + \" overlappen\");\n            });\n        });\n    });\n});\n\n// ontvangstantennes\nconst FLEXANT = [\"ANT1\", \"ANT2\", \"RX_A\", \"RX_B\", \"XVTA\", \"XVTB\"];\nconst rxKeys = {};\nObject.keys(config.rx).forEach(name => {\n    const r = config.rx[name];\n    if (r.flex && FLEXANT.indexOf(r.flex) === -1) problems.push(\"RX \" + name + \": onbekende Flex-antenne '\" + r.flex + \"' (kies uit \" + FLEXANT.join(\", \") + \")\");\n    if (r.key && [\"8\", \"9\"].indexOf(r.key) === -1) problems.push(\"RX \" + name + \": 'key' moet \\\"8\\\" of \\\"9\\\" zijn (of leeg)\");\n    if (r.key) {\n        if (rxKeys[r.key]) problems.push(\"RX: numpadtoets \" + r.key + \" dubbel: \" + rxKeys[r.key] + \" en \" + name);\n        rxKeys[r.key] = name;\n    }\n    r.relays.forEach(p => claim(p[0], p[1], \"RX \" + name));\n});\n\nObject.keys(config.relays.balun).forEach(band => {\n    if (bandNames.indexOf(band) === -1) problems.push(\"balun: onbekende band \" + band);\n    const p = config.relays.balun[band];\n    claim(p[0], p[1], \"Balun \" + band);\n});\n\nObject.keys(config.profiles).forEach(pn => {\n    const p = config.profiles[pn];\n    if (!Array.isArray(p.antennas)) { problems.push(\"profiel \" + pn + \": 'antennas' ontbreekt\"); return; }\n\n    p.antennas.forEach(a => {\n        if (!config.antennas[a]) problems.push(\"profiel \" + pn + \": onbekende antenne \" + a);\n    });\n\n    Object.keys(p.defaults || {}).forEach(band => {\n        const a = p.defaults[band];\n        if (p.antennas.indexOf(a) === -1) {\n            problems.push(\"profiel \" + pn + \": standaardantenne \" + a + \" op \" + band + \" staat niet bij de antennes van dit profiel\");\n        } else if (!config.antennas[a] || !config.antennas[a].bands[band]) {\n            problems.push(\"profiel \" + pn + \": \" + a + \" heeft geen relais voor \" + band);\n        }\n    });\n\n    // Geen antenne voor een band in dit profiel mag (bijv. 6m alleen met de Ultrabeam,\n    // die niet in Zomer zit). Alleen een melding in het debugvenster; op die band\n    // krijgt de radio dan \"Geen vrije antenne\".\n    bandNames.forEach(band => {\n        const any = p.antennas.some(a => config.antennas[a] && config.antennas[a].bands[band]);\n        if (!any) node.warn(\"CONFIG (ter info): profiel \" + pn + \" heeft geen antenne voor \" + band);\n    });\n});\n\nif (!Object.keys(config.profiles).length) problems.push(\"geen profielen ingevuld\");\n\nif (problems.length && fromFile) {\n    problems.forEach(t => node.warn(\"CONFIG: \" + t));\n    return bail(problems.length + \" fout(en) in bestand\", problems.map(t => t + \"\").concat([\"Oude configuratie blijft actief\"]));\n}\n\nproblems.forEach(t => node.warn(\"CONFIG: \" + t));\n\n// ---- 3. toepassen -----------------------------------------------------\n\nflow.set(\"config\", config);\nif (fromFile) status(true, (saving ? \"opgeslagen (\" : \"bestand geladen (\") + Object.keys(config.antennas).length + \" antennes)\");\n\nif (msg.filename && fromFile && !saving) flow.set(\"configPath\", msg.filename);\n\nif (saving) {\n    // eerst een backup van het vorige bestand, dan het nieuwe bestand schrijven\n    const path = flow.get(\"configPath\") || DEFAULT_PATH;\n    const prev = flow.get(\"configRaw\");\n    const files = [];\n\n    if (prev) files.push({ topic: \"cfg-backup\", filename: path.replace(/\\.json$/i, \"\") + \".bak.json\", payload: prev });\n    files.push({ topic: \"cfg-write\", filename: path, payload: String(msg.payload) });\n\n    flow.set(\"configRaw\", String(msg.payload));\n    return [{ topic: \"reload\", payload: \"\" }, files, null];\n}\n\nif (fromFile) flow.set(\"configRaw\", String(msg.payload));\n\nreturn fromFile ? { topic: \"reload\", payload: \"\" } : null;",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1450,
+        "y": 260,
+        "wires": [
+            [
+                "6d8c2b556538eb48"
+            ],
+            [
+                "5403e84359fe7d27"
+            ],
+            [
+                "981f9750232bee2d"
+            ]
+        ]
+    },
+    {
+        "id": "39b9f65140280d3a",
+        "type": "switch",
+        "z": "796d01170d5243ca",
+        "name": "herladen of knop",
+        "property": "topic",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "reload-config",
+                "vt": "str"
+            },
+            {
+                "t": "else"
+            }
+        ],
+        "checkall": "false",
+        "repair": false,
+        "outputs": 2,
+        "x": 1190,
+        "y": 480,
+        "wires": [
+            [
+                "1418d4e97de3aa4a"
+            ],
+            [
+                "6d8c2b556538eb48"
+            ]
+        ]
+    },
+    {
+        "id": "8d1f367407175d85",
+        "type": "ui_template",
+        "z": "796d01170d5243ca",
+        "group": "7b88d3973c23b23d",
+        "name": "Configuratie-editor",
+        "order": 1,
+        "width": "12",
+        "height": "15",
+        "format": "<style>\n  .ed { font-size: 13px; padding: 2px; }\n  .ed textarea { width: 100%; box-sizing: border-box; height: 520px; resize: vertical; padding: 8px;\n                 font-family: Consolas, Menlo, monospace; font-size: 12px; line-height: 1.4; tab-size: 2;\n                 border: 1px solid rgba(127,127,127,.5); border-radius: 6px;\n                 background: rgba(127,127,127,.08); color: inherit; white-space: pre; overflow: auto; }\n  .ed .btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }\n  .ed button { font: inherit; font-size: 12px; padding: 8px 12px; border-radius: 6px; cursor: pointer;\n               border: 1px solid rgba(127,127,127,.45); background: rgba(127,127,127,.15); color: inherit; }\n  .ed button.save { background: #2e9d4a; border-color: #2e9d4a; color: #fff; font-weight: 600; }\n  .ed .impbtn { font-size: 12px; padding: 8px 12px; border-radius: 6px; cursor: pointer;\n               border: 1px solid rgba(127,127,127,.45); background: rgba(127,127,127,.15); display: inline-block; }\n  .ed .ok  { color: #2e9d4a; margin: 4px 0; }\n  .ed .err { color: #d33; font-weight: 600; margin: 4px 0; }\n  .ed .hint { font-size: 11px; opacity: .7; line-height: 1.4; }\n</style>\n\n<div class=\"ed\" ng-init=\"ed = {text: ''}; st = {info: 'Laden…', errors: [], path: ''}; send({topic: 'cfg-read', payload: ''})\">\n\n  <!-- ontvangt de antwoorden van de flow (geen script nodig) -->\n  <span ng-repeat=\"m in [msg]\" ng-if=\"m.payload\"\n        ng-init=\"(m.payload.text !== undefined) && (ed.text = m.payload.text);\n                 (m.payload.path) && (st.path = m.payload.path);\n                 st.info = m.payload.info || '';\n                 st.errors = m.payload.errors || []\"></span>\n\n  <div class=\"hint\" ng-if=\"st.path\">Bestand: {{st.path}}</div>\n  <div class=\"ok\" ng-if=\"st.info\">{{st.info}}</div>\n  <div class=\"err\" ng-repeat=\"e in st.errors track by $index\">⚠ {{e}}</div>\n\n  <div class=\"impmsg\" style=\"margin: 4px 0; font-weight: 600;\"></div>\n\n  <textarea ng-model=\"ed.text\" spellcheck=\"false\"></textarea>\n\n  <div class=\"btns\">\n    <button class=\"save\" ng-click=\"st.info = 'Controleren en opslaan…'; st.errors = []; send({topic: 'cfg-save', payload: ed.text})\">💾 Opslaan en toepassen</button>\n    <button ng-click=\"st.info = 'Laden…'; st.errors = []; send({topic: 'cfg-read', payload: ''})\">↻ Opnieuw laden uit bestand</button>\n    <a class=\"impbtn\" href=\"/antenna-manager/export\" download style=\"text-decoration:none;color:inherit\">⬇ Exporteren</a>\n    <label class=\"impbtn\">⬆ Importeren…\n      <input type=\"file\" accept=\".json,application/json\" style=\"display:none\"\n        onchange=\"var el=this,f=el.files[0]; if(!f) return; var r=new FileReader();\n          r.onload=function(){\n            var root=el.closest('.ed'), ta=root.querySelector('textarea'), m=root.querySelector('.impmsg'), txt=String(r.result), bad='';\n            try { JSON.parse(txt); } catch(e) { bad=' LET OP: dit is geen geldige JSON ('+e.message+').'; }\n            ta.value=txt; ta.dispatchEvent(new Event('input',{bubbles:true}));\n            m.textContent='Bestand '+f.name+' ingelezen in de editor. Nog NIET opgeslagen: controleer en klik op Opslaan en toepassen.'+bad;\n            m.style.color=bad?'#d33':'#e08a00';\n            el.value=''; };\n          r.readAsText(f);\">\n    </label>\n  </div>\n\n  <div class=\"hint\">\n    Exporteren downloadt het opgeslagen bestand (niet de tekst die je nog aan het wijzigen bent). Importeren leest een bestand in de editor maar slaat niets op: pas na Opslaan en toepassen wordt het gecontroleerd en actief.\n    Opslaan controleert eerst de hele configuratie. Bij een fout wordt er niets opgeslagen en blijft de huidige\n    configuratie actief. Bij succes wordt het vorige bestand bewaard als antenna-manager.bak.json en gelden de\n    wijzigingen direct. Regels die met een underscore beginnen (_help, _voorbeeld...) worden genegeerd.\n  </div>\n</div>\n",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": false,
+        "templateScope": "local",
+        "className": "",
+        "x": 1190,
+        "y": 700,
+        "wires": [
+            [
+                "58944523c7271547"
+            ]
+        ]
+    },
+    {
+        "id": "58944523c7271547",
+        "type": "switch",
+        "z": "796d01170d5243ca",
+        "name": "lezen of opslaan",
+        "property": "topic",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "cfg-read",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "cfg-save",
+                "vt": "str"
+            }
+        ],
+        "checkall": "false",
+        "repair": false,
+        "outputs": 2,
+        "x": 1190,
+        "y": 820,
+        "wires": [
+            [
+                "e6b1f0fdd595f12a"
+            ],
+            [
+                "ff90ccdb8483fd05"
+            ]
+        ]
+    },
+    {
+        "id": "66dd7a67c83fddfd",
+        "type": "file in",
+        "z": "796d01170d5243ca",
+        "name": "antenna-manager.json (editor)",
+        "filename": "filename",
+        "filenameType": "msg",
+        "format": "utf8",
+        "chunk": false,
+        "sendError": false,
+        "encoding": "none",
+        "allProps": false,
+        "x": 1590,
+        "y": 740,
+        "wires": [
+            [
+                "981f9750232bee2d"
+            ]
+        ]
+    },
+    {
+        "id": "5403e84359fe7d27",
+        "type": "file",
+        "z": "796d01170d5243ca",
+        "name": "bestand schrijven",
+        "filename": "filename",
+        "filenameType": "msg",
+        "appendNewline": false,
+        "createDir": false,
+        "overwriteFile": "true",
+        "encoding": "none",
+        "x": 1500,
+        "y": 860,
+        "wires": [
+            [
+                "981f9750232bee2d"
+            ]
+        ]
+    },
+    {
+        "id": "accfdae64660a91a",
+        "type": "catch",
+        "z": "796d01170d5243ca",
+        "name": "fout bij lezen/schrijven (editor)",
+        "scope": [
+            "5403e84359fe7d27",
+            "66dd7a67c83fddfd"
+        ],
+        "uncaught": false,
+        "x": 1500,
+        "y": 920,
+        "wires": [
+            [
+                "981f9750232bee2d"
+            ]
+        ]
+    },
+    {
+        "id": "981f9750232bee2d",
+        "type": "function",
+        "z": "796d01170d5243ca",
+        "name": "Editor melding",
+        "func": "// Zet resultaten om in een melding voor de editor (dashboardtab \"Instellingen\")\nconst time = new Date().toLocaleTimeString(\"nl-NL\");\nconst path = flow.get(\"configPath\") || \"\";\nconst err = e => (e && e.message) ? e.message : String(e);\n\nif (msg.topic === \"editor-reply\") return { payload: msg.payload };\n\nif (msg.topic === \"cfg-read\") {\n    if (msg.error) {\n        return { payload: { text: \"\", path: path, info: \"\", errors: [\"Bestand niet gelezen: \" + err(msg.error)] } };\n    }\n    return { payload: { text: String(msg.payload), path: path, info: \"Bestand geladen \" + time, errors: [] } };\n}\n\nif (msg.topic === \"cfg-write\") {\n    if (msg.error) {\n        return { payload: { info: \"\", errors: [\"Toegepast, maar NIET opgeslagen in het bestand: \" + err(msg.error)] } };\n    }\n    return { payload: { info: \"Opgeslagen en toegepast \" + time + \" (vorige versie: antenna-manager.bak.json)\", errors: [] } };\n}\n\nif (msg.topic === \"cfg-backup\" && msg.error) {\n    return { payload: { info: \"\", errors: [\"Backup mislukt: \" + err(msg.error)] } };\n}\n\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1760,
+        "y": 820,
+        "wires": [
+            [
+                "8d1f367407175d85"
+            ]
+        ]
+    },
+    {
+        "id": "1418d4e97de3aa4a",
+        "type": "function",
+        "z": "796d01170d5243ca",
+        "name": "Pad instellen",
+        "func": "// Zet het pad van het configuratiebestand (staat in 'Standaardconfiguratie')\nmsg.filename = flow.get(\"configPath\");\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 910,
+        "y": 120,
+        "wires": [
+            [
+                "430c16f42ce8a813"
+            ]
+        ]
+    },
+    {
+        "id": "e6b1f0fdd595f12a",
+        "type": "function",
+        "z": "796d01170d5243ca",
+        "name": "Pad instellen (editor)",
+        "func": "// Zet het pad van het configuratiebestand (staat in 'Standaardconfiguratie')\nmsg.filename = flow.get(\"configPath\");\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1340,
+        "y": 780,
+        "wires": [
+            [
+                "66dd7a67c83fddfd"
+            ]
+        ]
+    },
+    {
+        "id": "066e461520d1dc42",
+        "type": "catch",
+        "z": "796d01170d5243ca",
+        "name": "fout bij lezen",
+        "scope": [
+            "430c16f42ce8a813"
+        ],
+        "uncaught": false,
+        "x": 560,
+        "y": 140,
+        "wires": [
+            [
+                "ff90ccdb8483fd05"
+            ]
+        ]
+    },
+    {
+        "id": "9e707b3679a62592",
+        "type": "function",
+        "z": "796d01170d5243ca",
+        "name": "Flex slices (reserve)",
+        "func": "// Ontvangstantenne van een slice instellen: msg.topic \"rxant\", payload {radio, ant}\n// en bij een nieuwe toestand (topic \"station\") de USB-kabels laten meelopen\nconst st = context.get(\"st\");\nif (msg.topic === \"station\" && st) { st.syncKabels(); return null; }\nif (msg.topic !== \"rxant\" || !st) return null;\nconst p = msg.payload || {};\nconst slice = Object.keys(st.sliceRadio).find(k => st.sliceRadio[k] === p.radio);\nif (slice === undefined || !/^[A-Z0-9_]+$/.test(String(p.ant))) { node.warn(\"rxant: onbekende radio of antenne \" + JSON.stringify(p)); return null; }\nif (!st.conn || !st.sock) { node.warn(\"rxant: geen verbinding met de Flex\"); return null; }\nconst seq = st.seq++, cmd = \"slice set \" + slice + \" rxant=\" + p.ant;\nst.rxCmds = st.rxCmds || {}; st.rxCmds[seq] = cmd;\nst.sock.write(\"C\" + seq + \"|\" + cmd + \"\\n\");\nnode.status({ fill: \"yellow\", shape: \"dot\", text: \"verstuurd: \" + cmd });\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "// Reserve-frequentiebron voor de Antenna Manager: slice-frequenties van de FlexRadio.\n// Wordt alleen gebruikt als N1MM/logger geen RadioInfo meer stuurt (zie STILTE_S).\nconst HOST = \"192.168.1.100\", PORT = 4992;   // <-- IP-adres van je FlexRadio (pas aan)\nconst STILTE_S = 10;                        // zo lang geen logger-pakket => Flex-frequentie gebruiken\nconst SLICE_RADIO = { 0: 1, 1: 2 };         // slice A -> Radio 1, slice B -> Radio 2 (aanpassen indien nodig)\nconst st = { sock: null, buf: \"\", seq: 1, conn: false, slices: {}, timer: null, last: {}, txRadio: 1,\n             cables: {}, cmd: {}, kabelLog: [], rxSent: {}, tx: false, txEnd: 0, readyAt: 0 };\nst.sliceRadio = SLICE_RADIO;\nflow.set(\"sliceRadio\", SLICE_RADIO);       // ook voor \"slice\" per antenne (Config laden, Antenna Manager)\ncontext.set(\"st\", st);\n\nfunction loggerActief() { return (Date.now() - (flow.get(\"n1mmAt\") || 0)) < STILTE_S * 1000; }\n\nfunction status() {\n    const src = loggerActief() ? \"logger\" : (st.conn ? \"Flex\" : \"geen\");\n    const rx = (st.rxMsg && Date.now() < st.rxMsg.until) ? \" | \" + st.rxMsg.text : \"\";\n    node.status({ fill: (st.rxMsg && st.rxMsg.bad && rx) ? \"red\" : (src === \"geen\" ? \"red\" : (src === \"Flex\" ? \"yellow\" : \"green\")), shape: \"dot\", text: \"bron: \" + src + rx });\n}\n\nfunction push(force) {\n    if (loggerActief()) { status(); return; }\n    const txs = Object.keys(st.slices).find(k => st.slices[k].tx === \"1\");\n    const vorigeTx = st.sentTx;\n    if (txs !== undefined && SLICE_RADIO[txs]) st.txRadio = SLICE_RADIO[txs];\n    if (st.txRadio !== vorigeTx) { force = true; st.sentTx = st.txRadio; }      // andere zendende slice: focus doorgeven\n    Object.keys(st.slices).forEach(k => {\n        const q = st.slices[k], radio = SLICE_RADIO[k];\n        if (!radio || q.in_use === \"0\" || !q.RF_frequency) return;\n        const freq = Math.round(Number(q.RF_frequency) * 100000);      // MHz -> eenheid 10 Hz (zoals N1MM)\n        if (!freq || (!force && st.last[radio] === freq)) return;\n        st.last[radio] = freq;\n        node.send({ topic: \"radio\", payload: { radio: radio, freq: freq, activeRadio: st.txRadio }, bron: \"flex\" });\n    });\n    status();\n}\n\n// ---------------------------------------------------------------------\n// USB-kabels (Ultrabeam, SteppIR): de kabel volgt de slice van de radio die\n// de antenne gebruikt. Welke kabel bij welke antenne hoort: \"kabel\" (serienummer)\n// in antenna-manager.json. Er wordt alleen \"source_slice\" gewijzigd, nooit\n// tijdens zenden, en alleen van een antenne die op dat moment in gebruik is.\n// ---------------------------------------------------------------------\nconst RUST_MS = 1000;                       // zo lang moet het zenden gestopt zijn\nconst ZENDT = [\"PTT_REQUESTED\", \"TRANSMITTING\", \"UNKEY_REQUESTED\"];\nconst zendt = () => st.tx || Date.now() - st.txEnd < RUST_MS;\n\nfunction stuur(cmd) {\n    const n = st.seq++;\n    st.rxCmds = st.rxCmds || {};\n    st.rxCmds[n] = cmd;\n    st.sock.write(\"C\" + n + \"|\" + cmd + \"\\n\");\n}\n\n// bevestigde wijziging van een kabel (gemeld door de Flex) in het logboek zetten\nfunction logKabel(sn, oud, nieuw) {\n    const cfg = flow.get(\"config\");\n    const a = cfg && Object.keys(cfg.antennas).find(k => cfg.antennas[k].kabel === sn);\n    if (!a) return;\n    const t = st.cmd[sn];\n    const radio = SLICE_RADIO[\"ABCDEFGH\".indexOf(nieuw)];\n    const d = new Date(), z = n => (n < 10 ? \"0\" : \"\") + n;\n    st.kabelLog.unshift(z(d.getHours()) + \":\" + z(d.getMinutes()) + \":\" + z(d.getSeconds()) + \"  \" +\n        (cfg.antennas[a].short || a) + \": slice \" + oud + \" → \" + nieuw +\n        ((t && t.doel === nieuw) ? (radio ? \" (Radio \" + radio + \")\" : \"\") : \", buiten de Manager\"));\n    st.kabelLog.length = Math.min(st.kabelLog.length, 5);\n}\n\nst.syncKabels = () => {\n    const cfg = flow.get(\"config\"), stn = flow.get(\"station\") || {};\n    if (!cfg) return;\n    const errors = [], slices = {}, pending = {}, nu = Date.now();\n\n    Object.keys(cfg.antennas).forEach(a => {\n        const sn = cfg.antennas[a].kabel;\n        if (!sn) return;\n        const c = st.cables[sn];\n        if (c && c.source === \"ordinal_slice\" && c.source_slice) slices[a] = c.source_slice;\n\n        const radio = [1, 2].find(n => ((stn[\"radio\" + n] || {}).selected || []).indexOf(a) !== -1);\n        if (!radio) { delete st.cmd[sn]; return; }            // niet in gebruik: kabel met rust laten\n        const k = Object.keys(SLICE_RADIO).find(i => SLICE_RADIO[i] === radio);\n        const doel = \"ABCDEFGH\".charAt(Number(k));\n\n        if (!st.conn) { errors.push(a + \": geen verbinding met de Flex, slice van de USB-kabel onbekend\"); return; }\n        if (nu < st.readyAt) return;                          // eerst alle kabels laten binnenkomen\n        if (!c || c.plugged_in === \"0\") { errors.push(a + \": USB-kabel \" + sn + \" niet gevonden in de Flex\"); return; }\n        if (c.type !== \"cat\" || c.source !== \"ordinal_slice\") { errors.push(a + \": USB-kabel staat niet op CAT met Source = Slice\"); return; }\n        if (c.source_slice === doel) { delete st.cmd[sn]; return; }\n        if (zendt()) { errors.push(a + \" volgt nog slice \" + c.source_slice + \", gaat naar \" + doel + \" als je stopt met zenden\"); return; }\n\n        let t = st.cmd[sn];\n        if (!t || t.doel !== doel) t = st.cmd[sn] = { doel: doel, n: 0, at: 0 };\n        if (nu - t.at < 3000) { pending[a] = doel; return; }  // wacht op bevestiging\n        if (t.n >= 3) {\n            errors.push(a + \" volgt nog slice \" + c.source_slice + \": omzetten naar \" + doel + \" lukt niet\");\n            if (nu - t.at > 30000) t.n = 0;                   // later opnieuw proberen\n            return;\n        }\n        t.n++; t.at = nu; pending[a] = doel;\n        stuur(\"usb_cable set \" + sn + \" source_slice=\" + doel);\n        setTimeout(() => { if (st.conn && st.sock) stuur(\"sub usb_cable all\"); }, 700);      // teruglezen\n    });\n\n    const info = { errors: errors, slices: slices, pending: pending, log: st.kabelLog.slice() };\n    if (JSON.stringify(info) !== JSON.stringify(flow.get(\"cableInfo\") || {})) {\n        flow.set(\"cableInfo\", info);\n        node.send({ topic: \"cable\", payload: \"\" });           // alleen het dashboard verversen\n    }\n};\n\nfunction onLine(line) {\n    line = line.replace(/\\r$/, \"\");\n    if (!line) return;\n    if (line[0] === \"R\") {                       // antwoord op een commando\n        const m = /^R(\\d+)\\|([0-9A-Fa-f]+)\\|?(.*)$/.exec(line);\n        const c = m && st.rxCmds && st.rxCmds[m[1]];\n        if (c) {\n            delete st.rxCmds[m[1]];\n            const bad = parseInt(m[2], 16) !== 0;\n            if (bad || !/^sub /.test(c)) st.rxMsg = { bad: bad, until: Date.now() + 60000, text: (bad ? \"FOUT \" + m[2] + \" \" + m[3] + \" bij \" : \"OK: \") + c };\n            if (bad) node.warn(\"Flex weigert '\" + c + \"': code \" + m[2] + \" \" + m[3]);\n            status();\n        }\n        return;\n    }\n    if (line[0] !== \"S\") return;\n    const s = line.slice(line.indexOf(\"|\") + 1);\n\n    const il = /^interlock\\b.*\\bstate=(\\w+)/.exec(s);\n    if (il) {\n        const tx = ZENDT.indexOf(il[1]) !== -1;\n        if (st.tx && !tx) { st.txEnd = Date.now(); setTimeout(st.syncKabels, RUST_MS + 50); }\n        st.tx = tx;\n        return;\n    }\n\n    const uc = /^usb_cable\\s+(\\S+)\\s+(.*)$/.exec(s);\n    if (uc) {\n        if (/^removed\\b/.test(uc[2])) delete st.cables[uc[1]];\n        else if (!/^bit\\s/.test(uc[2])) {\n            const c = st.cables[uc[1]] = st.cables[uc[1]] || {};\n            const oud = c.source_slice;\n            uc[2].split(\" \").forEach(kv => { const i = kv.indexOf(\"=\"); if (i > 0) c[kv.slice(0, i)] = kv.slice(i + 1); });\n            if (oud && c.source_slice && oud !== c.source_slice) logKabel(uc[1], oud, c.source_slice);\n        }\n        st.syncKabels();\n        return;\n    }\n\n    const r = /^slice\\s+(\\d+)\\s+(.*)$/.exec(s);\n    if (!r) return;\n    const sl = st.slices[r[1]] = st.slices[r[1]] || {};\n    r[2].split(\" \").forEach(kv => {\n        const m = /^(RF_frequency|tx|in_use|rxant)=(.*)$/.exec(kv);\n        if (m) sl[m[1]] = m[2];\n    });\n    // ontvangstantenne van de slice doorgeven (ook bij opstarten en bij een wijziging in SmartSDR/AetherSDR)\n    const radio = SLICE_RADIO[r[1]];\n    if (radio && sl.rxant && sl.in_use !== \"0\" && st.rxSent[radio] !== sl.rxant) {     // eerste melding of gewijzigd\n        st.rxSent[radio] = sl.rxant;\n        node.send({ topic: \"rxant-status\", payload: { radio: radio, ant: sl.rxant } });\n    }\n    push(false);\n}\n\nfunction connect() {\n    clearTimeout(st.timer);\n    const sock = new net.Socket();\n    st.sock = sock;\n    sock.setEncoding(\"utf8\");\n    sock.on(\"connect\", () => {\n        st.conn = true; st.buf = \"\"; st.last = {};\n        st.connAt = Date.now(); st.offSent = {}; st.sentTx = null; st.rxSent = {};\n        st.cables = {}; st.cmd = {}; st.tx = false; st.txEnd = 0; st.rxCmds = {};\n        st.readyAt = Date.now() + 3000;\n        [\"sub slice all\", \"sub tx all\", \"sub usb_cable all\"].forEach(stuur);\n        status();\n    });\n    sock.on(\"data\", d => {\n        st.buf += d;\n        let i;\n        while ((i = st.buf.indexOf(\"\\n\")) >= 0) { onLine(st.buf.slice(0, i)); st.buf = st.buf.slice(i + 1); }\n    });\n    const lost = () => {\n        if (st.sock !== sock) return;\n        st.conn = false; st.sock = null; st.slices = {}; st.cables = {}; status(); st.syncKabels();\n        st.timer = setTimeout(connect, 5000);\n    };\n    sock.on(\"error\", () => {});\n    sock.on(\"close\", lost);\n    sock.connect(PORT, HOST);\n}\nconnect();\nst.watch = setInterval(() => {            // elke 2 s: overnemen zodra de logger stil valt\n    if (!loggerActief()) push(!st.wasFlex);\n    st.wasFlex = !loggerActief();\n    // Weet de Manager de ontvangstantenne nog niet (bijv. melding kwam voor de configuratie\n    // geladen was), dan opnieuw doorgeven.\n    const stn = flow.get(\"station\") || {};\n    Object.keys(SLICE_RADIO).forEach(k => {\n        const r = SLICE_RADIO[k], q = st.slices[k];\n        if (st.conn && q && q.rxant && q.in_use !== \"0\" && flow.get(\"config\") && (stn[\"radio\" + r] || {}).rxPort !== q.rxant)\n            node.send({ topic: \"rxant-status\", payload: { radio: r, ant: q.rxant } });\n    });\n\n    // Slice van een radio bestaat niet (meer): Manager laten weten, eenmalig.\n    // Ook met logger actief, want een gesloten slice is een feit van de radio.\n    if (st.conn && Date.now() - st.connAt > 5000) {\n        Object.keys(SLICE_RADIO).forEach(k => {\n            const r = SLICE_RADIO[k], q = st.slices[k];\n            const aan = !!(q && q.in_use !== \"0\" && q.RF_frequency);\n            if (aan) st.offSent[r] = false;\n            else if (!st.offSent[r]) { st.offSent[r] = true; node.send({ topic: \"radio-off\", payload: { radio: r } }); }\n        });\n    }\n    st.syncKabels();\n    status();\n}, 2000);\n",
+        "finalize": "const st = context.get(\"st\");\nif (st) { clearInterval(st.watch); clearTimeout(st.timer); if (st.sock) { const s = st.sock; st.sock = null; s.destroy(); } }\n",
+        "libs": [
+            {
+                "var": "net",
+                "module": "net"
+            }
+        ],
+        "x": 640,
+        "y": 540,
+        "wires": [
+            [
+                "6d8c2b556538eb48"
+            ]
+        ]
+    },
+    {
+        "id": "f48a75ecd457c0aa",
+        "type": "http in",
+        "z": "796d01170d5243ca",
+        "name": "export configuratie",
+        "url": "/antenna-manager/export",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 150,
+        "y": 700,
+        "wires": [
+            [
+                "8fa01ddc290763b1"
+            ]
+        ]
+    },
+    {
+        "id": "8fa01ddc290763b1",
+        "type": "function",
+        "z": "796d01170d5243ca",
+        "name": "Export bestand",
+        "func": "// Geeft het opgeslagen configuratiebestand als download (knop Exporteren in de editor)\nconst path = flow.get(\"configPath\") || \"/home/pi/.node-red/antenna-manager.json\";\nlet tekst;\ntry { tekst = fs.readFileSync(path, \"utf8\"); }\ncatch (e) { tekst = flow.get(\"configRaw\"); }\nif (!tekst) {\n    msg.statusCode = 404;\n    msg.headers = { \"Content-Type\": \"text/plain; charset=utf-8\" };\n    msg.payload = \"Geen configuratiebestand gevonden (\" + path + \")\";\n    return msg;\n}\nconst d = new Date(), z = n => (n < 10 ? \"0\" : \"\") + n;\nconst naam = \"antenna-manager-\" + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + \"-\" + z(d.getHours()) + z(d.getMinutes()) + \".json\";\nmsg.statusCode = 200;\nmsg.headers = { \"Content-Type\": \"application/json; charset=utf-8\", \"Content-Disposition\": 'attachment; filename=\"' + naam + '\"', \"Cache-Control\": \"no-store\" };\nmsg.payload = tekst;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "fs",
+                "module": "fs"
+            }
+        ],
+        "x": 380,
+        "y": 700,
+        "wires": [
+            [
+                "707bba6a0c2e63a4"
+            ]
+        ]
+    },
+    {
+        "id": "707bba6a0c2e63a4",
+        "type": "http response",
+        "z": "796d01170d5243ca",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 590,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "509a942cfc196824",
+        "type": "function",
+        "z": "796d01170d5243ca",
+        "name": "Relay Generator",
+        "func": "// =====================================================================\n// RELAY GENERATOR\n// Bepaalt uit de toestand (station) welke relais aan moeten.\n//\n//   - Een relais staat AAN als een radio die antenne op die band gebruikt\n//     (config.antennas[...].bands).\n//   - EXTRA relais (antennes[..].extras) staan aan als de antenne op die\n//     band gekozen is EN de frequentie van die radio in het bereik valt\n//     (van <= kHz < tot).\n//   - De BALUN van een band staat AAN als er meer dan 1 antenne tegelijk\n//     op die band staat (antennes parallel), ongeacht welke radio.\n//   - Alle andere BEHEERDE relais staan UIT. Relais die niet in de\n//     configuratie staan (antennes of balun) worden niet aangeraakt.\n//\n// Uitgang 1: relaisoverzicht voor het dashboard (altijd)\n// Uitgang 2: schrijfopdrachten, één bericht per VERANDERD relais:\n//            topic \"0x21-15\", payload true/false  (eerst uit, dan aan)\n// =====================================================================\n\nconst cfg = flow.get(\"config\");\nconst s = msg.payload;\n\nif (!cfg || !cfg.relays || !s) return null;\n\nconst rc = cfg.relays;\nconst ROLES = rc.roles || [\"SM\", \"1x4\"];\nconst hex = b => \"0x\" + b.toString(16);\nconst key = (b, r) => hex(b) + \"-\" + r;\n\n// ---- 1. antennes per band (beide radio's samen) --------------------\n\nconst onBand = {};\nconst wantExtra = {};\n\n[1, 2].forEach(n => {\n    const r = s[\"radio\" + n];\n    if (!r || !r.band) return;\n    const khz = r.freq ? r.freq / 100 : null;       // logger geeft eenheden van 10 Hz\n\n    (r.selected || []).forEach(a => {\n        if (!cfg.antennas[a]) return;\n        onBand[r.band] = onBand[r.band] || {};\n        onBand[r.band][a] = true;\n\n        ((cfg.antennas[a].extras || {})[r.band] || []).forEach(x => {\n            if (khz !== null && khz >= x.van && khz < x.tot) wantExtra[key(x.p[0], x.p[1])] = true;\n        });\n    });\n});\n\n// ontvangstantennes: relais van de gekozen RX-antenne per radio\n[1, 2].forEach(n => {\n    const r = s[\"radio\" + n];\n    const a = r && r.rx && cfg.rx && cfg.rx[r.rx];\n    if (a) a.relays.forEach(p => { wantExtra[key(p[0], p[1])] = true; });\n});\n\n// ---- 2. gewenste relais --------------------------------------------\n\nconst want = Object.assign({}, wantExtra);\n\nObject.keys(onBand).forEach(band => {\n    const ants = Object.keys(onBand[band]);\n\n    ants.forEach(a => {\n        (cfg.antennas[a].bands[band] || []).forEach(p => {\n            want[key(p[0], p[1])] = true;\n        });\n    });\n\n    // Balun: meer dan één antenne op dezelfde band\n    if (ants.length > 1 && rc.balun[band]) {\n        want[key(rc.balun[band][0], rc.balun[band][1])] = true;\n    }\n});\n\n// ---- 3. beheerde relais en labels ----------------------------------\n\nconst labels = Object.assign({}, rc.labels);\nconst managed = {};\n\nObject.keys(cfg.antennas).forEach(ant => {\n    const bands = cfg.antennas[ant].bands;\n\n    Object.keys(bands).forEach(band => {\n        bands[band].forEach((p, i) => {\n            const k = key(p[0], p[1]);\n            managed[k] = true;\n            labels[k] = ant + \" \" + band + \" \" + (p[2] || ROLES[i] || \"\");\n        });\n    });\n});\n\nObject.keys(cfg.antennas).forEach(ant => {\n    const ex = cfg.antennas[ant].extras || {};\n\n    Object.keys(ex).forEach(band => {\n        ex[band].forEach(x => {\n            const k = key(x.p[0], x.p[1]);\n            managed[k] = true;\n            labels[k] = ant + \" \" + band + \" \" + (x.p[2] || (x.van + \"-\" + x.tot + \" kHz\"));\n        });\n    });\n});\n\nObject.keys(cfg.rx || {}).forEach(name => {\n    cfg.rx[name].relays.forEach(p => {\n        const k = key(p[0], p[1]);\n        managed[k] = true;\n        labels[k] = \"RX \" + name;\n    });\n});\n\nObject.keys(rc.balun).forEach(band => {\n    const k = key(rc.balun[band][0], rc.balun[band][1]);\n    managed[k] = true;\n    labels[k] = \"Balun \" + band;\n});\n\n// ---- 4. vergelijken met wat er laatst is verstuurd -----------------\n\nconst prev = flow.get(\"relays\") || {};\nconst now = {};\nconst offs = [];\nconst ons = [];\n\nObject.keys(managed).forEach(k => {\n    const on = !!want[k];\n    now[k] = on;\n\n    if (prev[k] !== on) {\n        (on ? ons : offs).push({ topic: k, payload: on });\n    }\n});\n\n// relais die niet meer in de configuratie staan: uitzetten als ze aan stonden\nObject.keys(prev).forEach(k => {\n    if (!managed[k] && prev[k]) offs.push({ topic: k, payload: false });\n});\n\nflow.set(\"relays\", now);\n\n// ---- 5. dashboard: per band een regel, per antenne een kolom --------\n\nconst antNames = Object.keys(cfg.antennas);\nconst bandOrder = (cfg.bands || []).slice().sort((a, b) => b.min - a.min);   // 10m bovenaan\n\nconst isOn = k => !!managed[k] && !!want[k];\n\nconst rows = bandOrder.map(b => {\n    const band = b.name;\n    const cells = antNames.map(a => {\n        const ant = cfg.antennas[a];\n        const pairs = ant.bands[band];\n        if (!pairs) return { empty: true };\n\n        const relays = pairs.map((p, i) => {\n            const k = key(p[0], p[1]);\n            return { id: k, short: hex(p[0]).slice(2) + \"-\" + p[1], label: p[2] || ROLES[i] || \"\", on: isOn(k) };\n        });\n\n        ((ant.extras || {})[band] || []).forEach(x => {\n            const k = key(x.p[0], x.p[1]);\n            relays.push({ id: k, short: hex(x.p[0]).slice(2) + \"-\" + x.p[1], label: x.p[2] || (x.van + \"-\" + x.tot), on: isOn(k), extra: true });\n        });\n\n        return { empty: false, relays: relays, on: relays.some(r => !r.extra && r.on) };\n    });\n\n    const bp = rc.balun[band];\n    const bk = bp ? key(bp[0], bp[1]) : null;\n    return {\n        band: band,\n        cells: cells,\n        balun: bp ? { id: bk, short: hex(bp[0]).slice(2) + \"-\" + bp[1], on: isOn(bk) } : null\n    };\n});\n\n// overige relais: alles wat niet door de manager wordt geschakeld\nconst others = [];\nrc.boards.forEach(bd => {\n    for (let i = 1; i <= 16; i++) {\n        const k = key(bd, i);\n        if (managed[k]) continue;\n        others.push({ id: k, short: hex(bd).slice(2) + \"-\" + i, label: labels[k] || \"-\" });\n    }\n});\n\nlet aan = 0;\nObject.keys(managed).forEach(k => { if (want[k]) aan++; });\n\nreturn [\n    { topic: \"relays\", payload: {\n        antennas: antNames.map(a => ({ name: a, short: cfg.antennas[a].short })),\n        cols: antNames.length,\n        rows: rows,\n        others: others,\n        aan: aan\n    } },\n    offs.concat(ons)\n];\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1140,
+        "y": 540,
+        "wires": [
+            [
+                "94b472d16338df1c"
+            ],
+            [
+                "92e1ce78bb4c13c4"
+            ]
+        ]
+    },
+    {
+        "id": "92e1ce78bb4c13c4",
+        "type": "link out",
+        "z": "796d01170d5243ca",
+        "name": "relais -> I2C",
+        "mode": "link",
+        "links": [
+            "2b6a5ef9be81bbc7"
+        ],
+        "x": 1745,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "bbd7aaae131b9481",
+        "type": "comment",
+        "z": "796d01170d5243ca",
+        "name": "Stream Deck: plugin PA1M Station (/am/json) of FRStack Rest Call (/am/R1/3)",
+        "info": "Zie de functie 'Stream Deck (HTTP)' voor alle adressen.",
+        "x": 260,
+        "y": 1000,
+        "wires": []
+    },
+    {
+        "id": "03e2b53a3083b75b",
+        "type": "http in",
+        "z": "796d01170d5243ca",
+        "name": "Stream Deck /am/*",
+        "url": "/am/*",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 150,
+        "y": 1060,
+        "wires": [
+            [
+                "9a5d7649c9fdab72"
+            ]
+        ]
+    },
+    {
+        "id": "9a5d7649c9fdab72",
+        "type": "function",
+        "z": "796d01170d5243ca",
+        "name": "Stream Deck (HTTP)",
+        "func": "// =====================================================================\n// STREAM DECK (HTTP) - knoppen van de Stream Deck naar de Antenna Manager.\n//\n// Twee soorten vragen:\n//\n// 1. PA1M Station-plugin (eigen plugin, met kleuren):\n//      GET /am/json?p=/R1/1,/R1/2,...   -> {\"/R1/1\": {\"t\": \"R1 1\\nUB\", \"s\": \"aan\"}, ...}\n//    s (stand) = aan | uit | bezet | nvt | info | focus | fout\n//    Eén vraag per halve seconde voor alle zichtbare knoppen samen.\n//\n// 2. FRStack-plugin (actie \"Rest Call\", alleen tekst):\n//      GET /am/R1/5       -> tekst voor op de knop (● = actief)\n//\n// In beide gevallen: hetzelfde adres met \"?go\" = de knop is ingedrukt.\n//\n//   /R1/0 .. /R1/7   Radio 1: 0 = AUTO, 1-3 voorkeur, 4-7 combinaties (numpad)\n//   /R1/8, /R1/9     Radio 1: ontvangstantenne met die toets (zie \"rx\")\n//   /R1/rx           Radio 1: terug naar de standaard-ontvangstantenne\n//   /R1/band         Radio 1: band en antenne; drukken = focus op Radio 1\n//   (en hetzelfde met R2)\n//   /auto            Alles -> AUTO\n//   /punt            RX-keuze voor focusradio of andere radio (numpad punt)\n//   /profiel/<naam>  profiel kiezen (winter, summer, contest, ...)\n//\n// Uitgang 1: antwoord (http response)   Uitgang 2: opdracht (Antenna Manager)\n// =====================================================================\n\nconst cfg = flow.get(\"config\");\nconst st = flow.get(\"station\") || {};\nconst pad = \"/\" + String((msg.req.params && msg.req.params[0]) || \"\").replace(/^\\/+|\\/+$/g, \"\");\nconst klik = String(msg.req.originalUrl || \"\").indexOf(\"?\") !== -1;   // ?go = ingedrukt\n\n// Bijhouden dat de Stream Deck er is (voor het dashboard)\nconst sd = flow.get(\"streamdeck\") || {};\nconst wasOn = !!sd.on;\nsd.last = Date.now();\nsd.on = true;\nflow.set(\"streamdeck\", sd);\nconst signaal = wasOn ? null : { topic: \"streamdeck\", payload: true };\n\n// De Stream Deck-app draait plugins als webpagina: zonder deze kopregel\n// blokkeert die het antwoord (de knop toont dan \"Err 0\").\nconst CORS = { \"Access-Control-Allow-Origin\": \"*\", \"Cache-Control\": \"no-store\" };\n\nfunction stuur(tekst, type, code) {\n    msg.statusCode = code || 200;\n    msg.headers = Object.assign({ \"Content-Type\": type + \"; charset=utf-8\" }, CORS);\n    msg.payload = tekst;\n    return [msg, signaal];\n}\n\n// De FRStack-plugin vraagt bij een globaal adres ook /Radio/INFO en\n// /ActiveSlice/INFO op (dat is voor FRStack). Een leeg antwoord is genoeg.\nif (/^\\/(radio|activeslice)\\/info$/i.test(pad)) return stuur(\"{}\", \"application/json\");\n\n// ---------------------------------------------------------------------\n// Hulpfuncties (zelfde regels als in de Antenna Manager)\n// ---------------------------------------------------------------------\nconst short = a => (cfg.antennas[a] && cfg.antennas[a].short) || a;\nconst profileDef = () => cfg.profiles[st.profile] || { antennas: [], defaults: {} };\nconst inProfile = a => (profileDef().antennas || []).indexOf(a) !== -1;\nconst SLICE_RADIO = flow.get(\"sliceRadio\") || { 0: 1, 1: 2 };\nconst radioOfAnt = a => {\n    const sl = cfg && cfg.antennas[a] && cfg.antennas[a].slice;\n    return sl ? (SLICE_RADIO[\"ABCDEFGH\".indexOf(sl)] || null) : null;\n};\nconst R = n => st[\"radio\" + n] || {};\nconst rolesFor = band => [1, 2, 3].map(slot =>\n    Object.keys(cfg.antennas).find(a =>\n        cfg.antennas[a].slot === slot && cfg.antennas[a].bands[band] && inProfile(a)\n    ) || null\n);\nconst BITS = { \"1\": [0], \"2\": [1], \"3\": [2], \"4\": [0, 1], \"5\": [0, 2], \"6\": [1, 2], \"7\": [0, 1, 2] };\nconst rxNames = () => Object.keys(cfg.rx || {});\nconst rxNu = n => {\n    const r = R(n);\n    return (r.rx && cfg.rx[r.rx]) ? r.rx : (r.rxPort ? null : rxNames()[0]);\n};\nconst zelfde = (x, y) => x.length === y.length && x.every(a => y.indexOf(a) !== -1);\n\n// ---------------------------------------------------------------------\n// bereken(pad) -> { t: tekst, s: stand, cmd: opdracht bij drukken } of null\n// ---------------------------------------------------------------------\nfunction bereken(p) {\n    if (!cfg) return { t: \"geen\\nconfig\", s: \"fout\" };\n    const delen = p.split(\"/\").filter(Boolean);\n    const rm = /^R([12])$/i.exec(delen[0] || \"\");\n\n    if (rm && delen.length === 2) {\n        const n = Number(rm[1]);\n        const o = n === 1 ? 2 : 1;\n        const r = R(n);\n        const kop = \"R\" + n;\n        const wat = String(delen[1]).toLowerCase();\n\n        if (wat === \"band\") {\n            const ant = (r.selected || []).map(short).join(\"+\") || \"—\";\n            return { t: kop + \"\\n\" + (r.band || \"—\") + \"\\n\" + ant,\n                     s: st.activeRadio === n ? \"focus\" : \"info\",\n                     cmd: { topic: \"focus\", payload: n } };\n        }\n        if (wat === \"0\") {\n            return { t: kop + \"\\nAUTO\", s: r.mode !== \"MANUAL\" ? \"aan\" : \"uit\",\n                     cmd: { topic: \"numpad\", payload: \"0\", radio: n } };\n        }\n        const rxName = wat === \"rx\" ? rxNames()[0] : rxNames().find(k => cfg.rx[k].key === wat);\n        if (rxName) {\n            return { t: kop + \" RX\\n\" + cfg.rx[rxName].short, s: rxNu(n) === rxName ? \"aan\" : \"uit\",\n                     cmd: wat === \"rx\" ? { topic: \"rx\", payload: rxName, radio: n }\n                                       : { topic: \"numpad\", payload: wat, radio: n } };\n        }\n        if (BITS[wat]) {\n            const cmd = { topic: \"numpad\", payload: wat, radio: n };\n            if (!r.band) return { t: kop + \" \" + wat + \"\\ngeen\\nband\", s: \"nvt\", cmd };\n            const roles = rolesFor(r.band);\n            const ants = BITS[wat].map(i => roles[i]).filter(Boolean);\n            if (!ants.length || (BITS[wat].length > 1 && ants.length < BITS[wat].length)) {\n                return { t: kop + \" \" + wat + \"\\n—\", s: \"nvt\", cmd };\n            }\n            const aan = zelfde(ants, r.selected || []);\n            let regel = \"\", s = aan ? \"aan\" : \"uit\";\n            if (!aan) {\n                if (ants.some(a => radioOfAnt(a) && radioOfAnt(a) !== n)) { regel = \"\\nvast R\" + o; s = \"bezet\"; }\n                else if (ants.some(a => cfg.antennas[a].exclusive && (R(o).selected || []).indexOf(a) !== -1)) { regel = \"\\nbezet R\" + o; s = \"bezet\"; }\n            }\n            return { t: kop + \" \" + wat + \"\\n\" + ants.map(short).join(\"\\n\") + regel, s, cmd };\n        }\n        return null;\n    }\n\n    const l = p.toLowerCase();\n    if (l === \"/auto\") return { t: \"Alles\\nAUTO\", s: \"uit\", cmd: { topic: \"auto\", payload: \"\" } };\n    if (l === \"/punt\") return { t: \"RX voor\\n\" + (st.rxTarget === \"other\" ? \"andere\" : \"focus\"),\n                                s: st.rxTarget === \"other\" ? \"aan\" : \"uit\",\n                                cmd: { topic: \"numpad\", payload: \".\" } };\n    if ((delen[0] || \"\").toLowerCase() === \"profiel\" && delen.length === 2) {\n        const id = Object.keys(cfg.profiles).find(x => x.toLowerCase() === String(delen[1]).toLowerCase());\n        if (!id) return { t: \"profiel?\\n\" + delen[1], s: \"fout\" };\n        return { t: cfg.profiles[id].label || id, s: st.profile === id ? \"aan\" : \"uit\",\n                 cmd: { topic: \"profile\", payload: id } };\n    }\n    return null;\n}\n\n// ---------------------------------------------------------------------\n// 1. Eigen plugin: /json?p=...  (of /json/go?p=/R1/3 om te drukken)\n// ---------------------------------------------------------------------\nif (pad.toLowerCase() === \"/json\") {\n    const lijst = String((msg.req.query && msg.req.query.p) || \"\").split(\",\").map(x => x.trim()).filter(Boolean);\n    const uit = {};\n    lijst.slice(0, 64).forEach(p => {\n        const b = bereken(p);\n        uit[p] = b ? { t: b.t, s: b.s } : { t: \"onbekend\\n\" + p, s: \"fout\" };\n    });\n    return stuur(JSON.stringify(uit), \"application/json\");\n}\n\n// ---------------------------------------------------------------------\n// 2. Eén knop (FRStack of drukken vanuit de eigen plugin)\n// ---------------------------------------------------------------------\nconst b = bereken(pad);\nif (!b) return stuur(\"onbekend\\n\" + pad, \"text/plain\", 404);\nif (klik) {\n    stuur(b.t, \"text/plain\");\n    return [msg, b.cmd || null];\n}\nconst MARK = \" ●\";\nconst regels = b.t.split(\"\\n\");\nif (b.s === \"aan\" || b.s === \"focus\") regels[0] += MARK;\nreturn stuur(regels.join(\"\\n\"), \"text/plain\");\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "// Stream Deck weg (10 s geen vraag meer)? Dan het dashboard bijwerken.\nconst t = setInterval(() => {\n    const sd = flow.get(\"streamdeck\") || {};\n    if (sd.on && Date.now() - (sd.last || 0) > 10000) {\n        sd.on = false;\n        flow.set(\"streamdeck\", sd);\n        node.send([null, { topic: \"streamdeck\", payload: false }]);\n    }\n    node.status(sd.on ? { fill: \"green\", shape: \"dot\", text: \"Stream Deck verbonden\" }\n                      : { fill: \"grey\", shape: \"ring\", text: \"geen Stream Deck\" });\n}, 2000);\ncontext.set(\"timer\", t);\n",
+        "finalize": "clearInterval(context.get(\"timer\"));\n",
+        "libs": [],
+        "x": 370,
+        "y": 1060,
+        "wires": [
+            [
+                "2fd8a4e17f4a063c"
+            ],
+            [
+                "6d8c2b556538eb48"
+            ]
+        ]
+    },
+    {
+        "id": "2fd8a4e17f4a063c",
+        "type": "http response",
+        "z": "796d01170d5243ca",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 570,
+        "y": 1040,
+        "wires": []
+    },
+    {
+        "id": "641a26f9c3578bdd",
+        "type": "ui_group",
+        "name": "Relais (controle)",
+        "tab": "891503d595528dd7",
+        "order": 1,
+        "disp": true,
+        "width": 12,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "b3a7f0c2d1e456b0",
+        "type": "ui_group",
+        "name": "Antenna Manager",
+        "tab": "b3a7f0c2d1e45680",
+        "order": 1,
+        "disp": false,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "7b88d3973c23b23d",
+        "type": "ui_group",
+        "name": "Configuratie (instellingen)",
+        "tab": "d6201a40973dc510",
+        "order": 1,
+        "disp": true,
+        "width": 12,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "891503d595528dd7",
+        "type": "ui_tab",
+        "name": "Relais",
+        "icon": "dashboard",
+        "order": 6,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "b3a7f0c2d1e45680",
+        "type": "ui_tab",
+        "name": "Antenne",
+        "icon": "dashboard",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "d6201a40973dc510",
+        "type": "ui_tab",
+        "name": "Instellingen",
+        "icon": "dashboard",
+        "order": 7,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "65c2cdcd90b5196b",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]

@@ -1,0 +1,1476 @@
+[
+    {
+        "id": "d8b6675599fff394",
+        "type": "tab",
+        "label": "I2C Relais",
+        "disabled": false,
+        "info": "Schrijft de relais die de Antenna Manager (Relay Generator) bepaalt naar de I2C-boards.\nAlle 48 relais (0x20, 0x21, 0x22 x 16) hebben hier een node, identiek aan de flow Stackmatches\n(bus 1, adres, pin). De manager schrijft alleen relais die in de configuratie staan."
+    },
+    {
+        "id": "3bed071c4f7e5cd0",
+        "type": "debug",
+        "z": "d8b6675599fff394",
+        "name": "debug relais-opdracht",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 330,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "fb8103a19d9b51eb",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "20-1",
+        "bus": 1,
+        "address": "0x20",
+        "pin": "1",
+        "x": 820,
+        "y": 60,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ff0e1c4b13fdb631",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "20-2",
+        "bus": 1,
+        "address": "0x20",
+        "pin": "2",
+        "x": 820,
+        "y": 96,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "e7859266c6f194f6",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "20-3",
+        "bus": 1,
+        "address": "0x20",
+        "pin": "3",
+        "x": 820,
+        "y": 132,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "64edc40b849c5dec",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "20-4",
+        "bus": 1,
+        "address": "0x20",
+        "pin": "4",
+        "x": 820,
+        "y": 168,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "f4f531b6f028be9f",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "20-5",
+        "bus": 1,
+        "address": "0x20",
+        "pin": "5",
+        "x": 820,
+        "y": 204,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "8391c950404c1b6d",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "20-6",
+        "bus": 1,
+        "address": "0x20",
+        "pin": "6",
+        "x": 820,
+        "y": 240,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "5469caaa8b2a5b12",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "20-7",
+        "bus": 1,
+        "address": "0x20",
+        "pin": "7",
+        "x": 820,
+        "y": 276,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "462de884d7a58691",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "20-8",
+        "bus": 1,
+        "address": "0x20",
+        "pin": "8",
+        "x": 820,
+        "y": 312,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "0230dacfc497a0f6",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "20-9",
+        "bus": 1,
+        "address": "0x20",
+        "pin": "9",
+        "x": 820,
+        "y": 348,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "0ea0f91a3b72f2fb",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "20-10",
+        "bus": 1,
+        "address": "0x20",
+        "pin": "10",
+        "x": 820,
+        "y": 384,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "b1b11f85fbcce674",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "20-11",
+        "bus": 1,
+        "address": "0x20",
+        "pin": "11",
+        "x": 820,
+        "y": 420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "edf6ff82c4d011f1",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "20-12",
+        "bus": 1,
+        "address": "0x20",
+        "pin": "12",
+        "x": 820,
+        "y": 456,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "cf8c15e4616578a2",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "20-13",
+        "bus": 1,
+        "address": "0x20",
+        "pin": "13",
+        "x": 820,
+        "y": 492,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "469cbe8df5410bc2",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "20-14",
+        "bus": 1,
+        "address": "0x20",
+        "pin": "14",
+        "x": 820,
+        "y": 528,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fc5a392766046b44",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "20-15",
+        "bus": 1,
+        "address": "0x20",
+        "pin": "15",
+        "x": 820,
+        "y": 564,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "256d482158f40a43",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "20-16",
+        "bus": 1,
+        "address": "0x20",
+        "pin": "16",
+        "x": 820,
+        "y": 600,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "de84661edd348eb3",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "21-1",
+        "bus": 1,
+        "address": "0x21",
+        "pin": "1",
+        "x": 820,
+        "y": 636,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "2f89d63d567a0b10",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "21-2",
+        "bus": 1,
+        "address": "0x21",
+        "pin": "2",
+        "x": 820,
+        "y": 672,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "68b128a36480151c",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "21-3",
+        "bus": 1,
+        "address": "0x21",
+        "pin": "3",
+        "x": 820,
+        "y": 708,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "0b9df35d537c91e5",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "21-4",
+        "bus": 1,
+        "address": "0x21",
+        "pin": "4",
+        "x": 820,
+        "y": 744,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "50d064e96c0ea195",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "21-5",
+        "bus": 1,
+        "address": "0x21",
+        "pin": "5",
+        "x": 820,
+        "y": 780,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "2d619c2cad151798",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "21-6",
+        "bus": 1,
+        "address": "0x21",
+        "pin": "6",
+        "x": 820,
+        "y": 816,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "e1b83aef0f80bfdb",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "21-7",
+        "bus": 1,
+        "address": "0x21",
+        "pin": "7",
+        "x": 820,
+        "y": 852,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "79cd420dd72c195d",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "21-8",
+        "bus": 1,
+        "address": "0x21",
+        "pin": "8",
+        "x": 820,
+        "y": 888,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "7b33da09b9260996",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "21-9",
+        "bus": 1,
+        "address": "0x21",
+        "pin": "9",
+        "x": 1080,
+        "y": 60,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "774bb58f3925ff86",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "21-10",
+        "bus": 1,
+        "address": "0x21",
+        "pin": "10",
+        "x": 1080,
+        "y": 96,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "b1f050d767bc3d6e",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "21-11",
+        "bus": 1,
+        "address": "0x21",
+        "pin": "11",
+        "x": 1080,
+        "y": 132,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "5a43d71225871e51",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "21-12",
+        "bus": 1,
+        "address": "0x21",
+        "pin": "12",
+        "x": 1080,
+        "y": 168,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "5d5e3cd20e22b22f",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "21-13",
+        "bus": 1,
+        "address": "0x21",
+        "pin": "13",
+        "x": 1080,
+        "y": 204,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "2f4cbf1b7b5a93b9",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "21-14",
+        "bus": 1,
+        "address": "0x21",
+        "pin": "14",
+        "x": 1080,
+        "y": 240,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "9c07e7dbddbe15ee",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "21-15",
+        "bus": 1,
+        "address": "0x21",
+        "pin": "15",
+        "x": 1080,
+        "y": 276,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "382be4c63af29154",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "21-16",
+        "bus": 1,
+        "address": "0x21",
+        "pin": "16",
+        "x": 1080,
+        "y": 312,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "0f41af3311210b5d",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "22-1",
+        "bus": 1,
+        "address": "0x22",
+        "pin": "1",
+        "x": 1080,
+        "y": 348,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "7a1ba2bcedccf577",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "22-2",
+        "bus": 1,
+        "address": "0x22",
+        "pin": "2",
+        "x": 1080,
+        "y": 384,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "c057a84ddcd35d12",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "22-3",
+        "bus": 1,
+        "address": "0x22",
+        "pin": "3",
+        "x": 1080,
+        "y": 420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "3b4401fbf6f2d959",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "22-4",
+        "bus": 1,
+        "address": "0x22",
+        "pin": "4",
+        "x": 1080,
+        "y": 456,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "8b3a34963a89606f",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "22-5",
+        "bus": 1,
+        "address": "0x22",
+        "pin": "5",
+        "x": 1080,
+        "y": 492,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "9bb47cdd112bc975",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "22-6",
+        "bus": 1,
+        "address": "0x22",
+        "pin": "6",
+        "x": 1080,
+        "y": 528,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "17bcd0a4e186dbf4",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "22-7",
+        "bus": 1,
+        "address": "0x22",
+        "pin": "7",
+        "x": 1080,
+        "y": 564,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "d41c83cb2fc54f67",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "22-8",
+        "bus": 1,
+        "address": "0x22",
+        "pin": "8",
+        "x": 1080,
+        "y": 600,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "aed661d3626a2f10",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "22-9",
+        "bus": 1,
+        "address": "0x22",
+        "pin": "9",
+        "x": 1080,
+        "y": 636,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "4bbd1deca549e8a5",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "22-10",
+        "bus": 1,
+        "address": "0x22",
+        "pin": "10",
+        "x": 1080,
+        "y": 672,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "6c2b627a3b307066",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "22-11",
+        "bus": 1,
+        "address": "0x22",
+        "pin": "11",
+        "x": 1080,
+        "y": 708,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "a49804d5239a6989",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "22-12",
+        "bus": 1,
+        "address": "0x22",
+        "pin": "12",
+        "x": 1080,
+        "y": 744,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "4efaa7ccab290f05",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "22-13",
+        "bus": 1,
+        "address": "0x22",
+        "pin": "13",
+        "x": 1080,
+        "y": 780,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "a392e413aca2b698",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "22-14",
+        "bus": 1,
+        "address": "0x22",
+        "pin": "14",
+        "x": 1080,
+        "y": 816,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "73c92f4d7fdfd0cc",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "22-15",
+        "bus": 1,
+        "address": "0x22",
+        "pin": "15",
+        "x": 1080,
+        "y": 852,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "add82c71b1cc9ec7",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "22-16",
+        "bus": 1,
+        "address": "0x22",
+        "pin": "16",
+        "x": 1080,
+        "y": 888,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "5e897008577060ee",
+        "type": "switch",
+        "z": "d8b6675599fff394",
+        "name": "relais -> I2C-node",
+        "property": "topic",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "0x20-1",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x20-2",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x20-3",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x20-4",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x20-5",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x20-6",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x20-7",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x20-8",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x20-9",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x20-10",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x20-11",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x20-12",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x20-13",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x20-14",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x20-15",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x20-16",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x21-1",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x21-2",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x21-3",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x21-4",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x21-5",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x21-6",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x21-7",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x21-8",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x21-9",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x21-10",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x21-11",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x21-12",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x21-13",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x21-14",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x21-15",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x21-16",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x22-1",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x22-2",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x22-3",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x22-4",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x22-5",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x22-6",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x22-7",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x22-8",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x22-9",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x22-10",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x22-11",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x22-12",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x22-13",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x22-14",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x22-15",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x22-16",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x23-1",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x23-2",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x23-3",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x23-4",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x23-5",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x23-6",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x23-7",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x23-8",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x23-9",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x23-10",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x23-11",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x23-12",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x23-13",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x23-14",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x23-15",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "0x23-16",
+                "vt": "str"
+            }
+        ],
+        "checkall": "false",
+        "repair": false,
+        "outputs": 64,
+        "x": 460,
+        "y": 492,
+        "wires": [
+            [
+                "fb8103a19d9b51eb"
+            ],
+            [
+                "ff0e1c4b13fdb631"
+            ],
+            [
+                "e7859266c6f194f6"
+            ],
+            [
+                "64edc40b849c5dec"
+            ],
+            [
+                "f4f531b6f028be9f"
+            ],
+            [
+                "8391c950404c1b6d"
+            ],
+            [
+                "5469caaa8b2a5b12"
+            ],
+            [
+                "462de884d7a58691"
+            ],
+            [
+                "0230dacfc497a0f6"
+            ],
+            [
+                "0ea0f91a3b72f2fb"
+            ],
+            [
+                "b1b11f85fbcce674"
+            ],
+            [
+                "edf6ff82c4d011f1"
+            ],
+            [
+                "cf8c15e4616578a2"
+            ],
+            [
+                "469cbe8df5410bc2"
+            ],
+            [
+                "fc5a392766046b44"
+            ],
+            [
+                "256d482158f40a43"
+            ],
+            [
+                "de84661edd348eb3"
+            ],
+            [
+                "2f89d63d567a0b10"
+            ],
+            [
+                "68b128a36480151c"
+            ],
+            [
+                "0b9df35d537c91e5"
+            ],
+            [
+                "50d064e96c0ea195"
+            ],
+            [
+                "2d619c2cad151798"
+            ],
+            [
+                "e1b83aef0f80bfdb"
+            ],
+            [
+                "79cd420dd72c195d"
+            ],
+            [
+                "7b33da09b9260996"
+            ],
+            [
+                "774bb58f3925ff86"
+            ],
+            [
+                "b1f050d767bc3d6e"
+            ],
+            [
+                "5a43d71225871e51"
+            ],
+            [
+                "5d5e3cd20e22b22f"
+            ],
+            [
+                "2f4cbf1b7b5a93b9"
+            ],
+            [
+                "9c07e7dbddbe15ee"
+            ],
+            [
+                "382be4c63af29154"
+            ],
+            [
+                "0f41af3311210b5d"
+            ],
+            [
+                "7a1ba2bcedccf577"
+            ],
+            [
+                "c057a84ddcd35d12"
+            ],
+            [
+                "3b4401fbf6f2d959"
+            ],
+            [
+                "8b3a34963a89606f"
+            ],
+            [
+                "9bb47cdd112bc975"
+            ],
+            [
+                "17bcd0a4e186dbf4"
+            ],
+            [
+                "d41c83cb2fc54f67"
+            ],
+            [
+                "aed661d3626a2f10"
+            ],
+            [
+                "4bbd1deca549e8a5"
+            ],
+            [
+                "6c2b627a3b307066"
+            ],
+            [
+                "a49804d5239a6989"
+            ],
+            [
+                "4efaa7ccab290f05"
+            ],
+            [
+                "a392e413aca2b698"
+            ],
+            [
+                "73c92f4d7fdfd0cc"
+            ],
+            [
+                "add82c71b1cc9ec7"
+            ],
+            [
+                "eead7815db0776b0"
+            ],
+            [
+                "d5f65081b827e0c5"
+            ],
+            [
+                "1c9662d6ab2ba6eb"
+            ],
+            [
+                "6ee322070deb3ad9"
+            ],
+            [
+                "6fe22b8109eb8c84"
+            ],
+            [
+                "528085f0bc8b8bf2"
+            ],
+            [
+                "7b05b31fbcf7cde5"
+            ],
+            [
+                "fc9498f3bccf478f"
+            ],
+            [
+                "07f36d49c49e53c3"
+            ],
+            [
+                "fe21b28df7da410b"
+            ],
+            [
+                "01a406402e5f75a6"
+            ],
+            [
+                "dfdd77557648484c"
+            ],
+            [
+                "806573c0f04345c1"
+            ],
+            [
+                "a5ab473d4cf35db5"
+            ],
+            [
+                "7f04e965e95e3f9b"
+            ],
+            [
+                "374a46495797e561"
+            ]
+        ]
+    },
+    {
+        "id": "eead7815db0776b0",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "23-1",
+        "bus": 1,
+        "address": "0x23",
+        "pin": "1",
+        "x": 1340,
+        "y": 84,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "d5f65081b827e0c5",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "23-2",
+        "bus": 1,
+        "address": "0x23",
+        "pin": "2",
+        "x": 1340,
+        "y": 108,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "1c9662d6ab2ba6eb",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "23-3",
+        "bus": 1,
+        "address": "0x23",
+        "pin": "3",
+        "x": 1340,
+        "y": 132,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "6ee322070deb3ad9",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "23-4",
+        "bus": 1,
+        "address": "0x23",
+        "pin": "4",
+        "x": 1340,
+        "y": 156,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "6fe22b8109eb8c84",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "23-5",
+        "bus": 1,
+        "address": "0x23",
+        "pin": "5",
+        "x": 1340,
+        "y": 180,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "528085f0bc8b8bf2",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "23-6",
+        "bus": 1,
+        "address": "0x23",
+        "pin": "6",
+        "x": 1340,
+        "y": 204,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "7b05b31fbcf7cde5",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "23-7",
+        "bus": 1,
+        "address": "0x23",
+        "pin": "7",
+        "x": 1340,
+        "y": 228,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fc9498f3bccf478f",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "23-8",
+        "bus": 1,
+        "address": "0x23",
+        "pin": "8",
+        "x": 1340,
+        "y": 252,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "07f36d49c49e53c3",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "23-9",
+        "bus": 1,
+        "address": "0x23",
+        "pin": "9",
+        "x": 1340,
+        "y": 276,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fe21b28df7da410b",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "23-10",
+        "bus": 1,
+        "address": "0x23",
+        "pin": "10",
+        "x": 1340,
+        "y": 300,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "01a406402e5f75a6",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "23-11",
+        "bus": 1,
+        "address": "0x23",
+        "pin": "11",
+        "x": 1340,
+        "y": 324,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "dfdd77557648484c",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "23-12",
+        "bus": 1,
+        "address": "0x23",
+        "pin": "12",
+        "x": 1340,
+        "y": 348,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "806573c0f04345c1",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "23-13",
+        "bus": 1,
+        "address": "0x23",
+        "pin": "13",
+        "x": 1340,
+        "y": 372,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "a5ab473d4cf35db5",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "23-14",
+        "bus": 1,
+        "address": "0x23",
+        "pin": "14",
+        "x": 1340,
+        "y": 396,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "7f04e965e95e3f9b",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "23-15",
+        "bus": 1,
+        "address": "0x23",
+        "pin": "15",
+        "x": 1340,
+        "y": 420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "374a46495797e561",
+        "type": "i2c IO Write",
+        "z": "d8b6675599fff394",
+        "name": "23-16",
+        "bus": 1,
+        "address": "0x23",
+        "pin": "16",
+        "x": 1340,
+        "y": 444,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "2b6a5ef9be81bbc7",
+        "type": "link in",
+        "z": "d8b6675599fff394",
+        "name": "van Relay Generator",
+        "links": [
+            "92e1ce78bb4c13c4"
+        ],
+        "x": 105,
+        "y": 200,
+        "wires": [
+            [
+                "5e897008577060ee",
+                "3bed071c4f7e5cd0"
+            ]
+        ]
+    },
+    {
+        "id": "acecd722301e3dc9",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "@isky04/node-red-xl9535": "0.0.3"
+        }
+    }
+]
