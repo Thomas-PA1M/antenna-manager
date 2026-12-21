@@ -34,7 +34,7 @@ Relays are named `board-relay`, for example `0x20-13` = board 0x20, relay 13.
   - `node-red-dashboard` (Dashboard 1, tested with 3.6.6)
   - `@isky04/node-red-xl9535` (tested with 0.0.3)
 - N1MM+ (or another logger) sending RadioInfo UDP packets to the Pi on port 12063.
-- Optional: a small script on the operating PC that sends numpad keys as UDP packets (one character per packet: `0`–`9` or `.`) to port 12081. Not included in this repository.
+- Optional: `AntSelect-Python/AntSelect.py` on the operating PC (Windows only, `pip install pynput`). It sends the numpad keys as UDP packets (one character per packet: `0`–`9` or `.`) to port 12081 and keeps them out of N1MM. Start it with `pythonw AntSelect.py --host <IP of the Pi>`; with NumLock off the numpad works normally again.
 
 ## Installation
 
