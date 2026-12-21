@@ -1,6 +1,6 @@
 # Antenna Manager for Node-RED
 
-Automatic antenna switching for a two-radio (SO2R) amateur radio station with a FlexRadio, running in Node-RED on a Raspberry Pi with I2C relay boards. With two optional relay antenna tuners and a Stream Deck plugin.
+Automatic antenna switching for a two-radio (SO2R) amateur radio station with a FlexRadio, running in Node-RED on a Raspberry Pi with I2C relay boards. With two optional relay antenna tuners.
 
 The Antenna Manager follows the frequency of both radios. On every band change it chooses an antenna per radio, avoids conflicts (an antenna can be exclusive to one radio at a time), and switches the stack matches, 1x4 switches and baluns through relays. The operator can override the choice from a numpad, the Node-RED dashboard or a Stream Deck.
 
@@ -13,10 +13,9 @@ Developed and used at PA1M with a FLEX-6600, N1MM+, SmartSDR and AetherSDR. The 
 | `flows/` | Node-RED flows: Antenna Manager, I2C relays, and the two antenna tuners |
 | `config/` | Example configuration for the Antenna Manager and example tuner presets |
 | `docs/` | Manuals (PDF, Dutch) and screenshots |
-| `streamdeck-plugin/` | Source of the Stream Deck plugin "PA1M Station" (v1.3), plus an example Stream Deck profile |
 | `AntSelect-Python/` | Numpad-to-UDP script for the operating PC (Windows) |
 
-The installable Stream Deck plugin (`PA1M_Station.streamDeckPlugin`) is attached to the [releases](../../releases).
+The Stream Deck plugin "PA1M Station" has its own repository: [pa1m-station-streamdeck](https://github.com/Thomas-PA1M/pa1m-station-streamdeck). The rotor control is in [alfaspid-rotor-control](https://github.com/Thomas-PA1M/alfaspid-rotor-control).
 
 ## Features
 
@@ -52,14 +51,9 @@ Two relay tuners, each with its own flow, its own KinCony KC868-A16 relay board 
 
 With the Antenna Manager connected (link nodes "Toestand naar tuners" → "Toestand Antenna Manager"), a tuner follows the radio that the Manager gives its antenna to. Without the tuner flows that link has no target; it does no harm.
 
-## Stream Deck plugin "PA1M Station" (optional)
+## Stream Deck
 
-A Stream Deck plugin (Stream Deck SDK 2, Node 20) with two actions:
-
-- **Antenna Manager button**: any `/am/...` address (for example `/R1/3`), with live status colours.
-- **Flex button**: talks straight to the FlexRadio (TCP 4992): frequency, preset frequencies, TX and active slice, mute, mode, diversity, NB/NR/ANF/APF/WNB/squelch/AGC, RIT/XIT, lock, MON/PROC/VOX/CW break-in, PGXL operate/standby and loading Flex profiles. It never keys the transmitter.
-
-Install it by double-clicking `PA1M_Station.streamDeckPlugin` from the release. `streamdeck-plugin/LEESMIJ.md` explains how to build it from source. `streamdeck-plugin/profile/` holds an example profile with a menu and pages for antennas, Flex, filters and transmit, medium wave and other functions.
+The Antenna Manager has HTTP endpoints under `/am/*` for Stream Deck buttons with live status. The plugin that uses them, "PA1M Station", is in its own repository: [pa1m-station-streamdeck](https://github.com/Thomas-PA1M/pa1m-station-streamdeck). It also has Flex buttons that work without the Antenna Manager.
 
 ## Hardware
 
@@ -103,7 +97,6 @@ The files are exactly as used at PA1M. Change these values for your own station:
 | `antenna-manager.json`: `kabel` | serial numbers of the Flex USB cables |
 | Tuner flows: MQTT broker, KC868 UID, Flex address, preset file paths | broker `192.168.178.234`; UIDs `2805A54F4EA0` (vertical) and `D4E9F46F8A70` (open line) |
 | `AntSelect.py`: `--host` | Pi `192.168.178.234` |
-| Stream Deck plugin: global settings of a button | Node-RED `http://192.168.178.234:1880`, Flex `192.168.178.210` |
 
 ## Documentation
 
@@ -116,7 +109,7 @@ All manuals are in Dutch.
 
 ## Planned
 
-- **KiwiSDR receive source with AetherSDR.** AetherSDR can use a KiwiSDR as a receive-only antenna for a slice, but the radio does not know it, so the Antenna Manager cannot select it through the Flex API. When AetherSDR offers this over TCI, a KiwiSDR can be added to the `rx` list on the same numpad keys.
+- **KiwiSDR receive source with AetherSDR.** AetherSDR can use a KiwiSDR as a receive-only antenna for a slice, but the radio does not know it, so the Antenna Manager cannot select it through the Flex API. When AetherSDR offers this over TCI, a KiwiSDR can be added to the `rx` list on the same numpad keys. Proposed in AetherSDR [RFC #8085](https://github.com/aethersdr/AetherSDR/issues/8085).
 
 ## License
 
@@ -126,4 +119,4 @@ MIT, see [LICENSE](LICENSE). Use at your own risk: check your relay wiring befor
 
 ## In het kort (Nederlands)
 
-Automatische antenneschakeling voor een SO2R-station met een FlexRadio, in Node-RED op een Raspberry Pi met I2C-relaiskaarten. De Antenna Manager volgt de frequentie van beide radio's via N1MM+ (of anders via de Flex), kiest per band en per radio een antenne, voorkomt dat een exclusieve antenne aan twee radio's tegelijk wordt gegeven, en schakelt de relais. Met de numpad, het dashboard of een Stream Deck kies je zelf. Daarnaast twee relaistuners met KC868-A16 en een Stream Deck-plugin. De handleidingen staan in `docs/`.
+Automatische antenneschakeling voor een SO2R-station met een FlexRadio, in Node-RED op een Raspberry Pi met I2C-relaiskaarten. De Antenna Manager volgt de frequentie van beide radio's via N1MM+ (of anders via de Flex), kiest per band en per radio een antenne, voorkomt dat een exclusieve antenne aan twee radio's tegelijk wordt gegeven, en schakelt de relais. Met de numpad, het dashboard of een Stream Deck kies je zelf. Daarnaast twee relaistuners met KC868-A16. De Stream Deck-plugin en de rotorbesturing staan in eigen repositories. De handleidingen staan in `docs/`.
