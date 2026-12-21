@@ -38,7 +38,7 @@
       "short": "UB",
       "exclusive": true,
       "slot": 1,
-      "kabel": "SERIAL01",
+      "kabel": "AI03HFK8",
       "bands": {
         "10m": [
           "0x20-1",
@@ -62,7 +62,7 @@
       "short": "STEP",
       "exclusive": true,
       "slot": 2,
-      "kabel": "SERIAL02",
+      "kabel": "FT0FHI17",
       "bands": {
         "10m": [
           "0x20-2",

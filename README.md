@@ -1,10 +1,22 @@
 # Antenna Manager for Node-RED
 
-Automatic antenna switching for a two-radio (SO2R) amateur radio station with a FlexRadio, running in Node-RED on a Raspberry Pi with I2C relay boards.
+Automatic antenna switching for a two-radio (SO2R) amateur radio station with a FlexRadio, running in Node-RED on a Raspberry Pi with I2C relay boards. With two optional relay antenna tuners and a Stream Deck plugin.
 
 The Antenna Manager follows the frequency of both radios. On every band change it chooses an antenna per radio, avoids conflicts (an antenna can be exclusive to one radio at a time), and switches the stack matches, 1x4 switches and baluns through relays. The operator can override the choice from a numpad, the Node-RED dashboard or a Stream Deck.
 
-Developed and used at PA1M with a FLEX-6600, N1MM+, SmartSDR and AetherSDR. The dashboard and the code comments are in Dutch.
+Developed and used at PA1M with a FLEX-6600, N1MM+, SmartSDR and AetherSDR. The dashboards, the manuals and the code comments are in Dutch.
+
+## What is in this repository
+
+| Folder | Contents |
+|---|---|
+| `flows/` | Node-RED flows: Antenna Manager, I2C relays, and the two antenna tuners |
+| `config/` | Example configuration for the Antenna Manager and example tuner presets |
+| `docs/` | Manuals (PDF, Dutch) and screenshots |
+| `streamdeck-plugin/` | Source of the Stream Deck plugin "PA1M Station" (v1.3), plus an example Stream Deck profile |
+| `AntSelect-Python/` | Numpad-to-UDP script for the operating PC (Windows) |
+
+The installable Stream Deck plugin (`PA1M_Station.streamDeckPlugin`) is attached to the [releases](../../releases).
 
 ## Features
 
@@ -16,7 +28,7 @@ Developed and used at PA1M with a FLEX-6600, N1MM+, SmartSDR and AetherSDR. The 
 - **Flex USB cables follow the antenna**: for antennas with a CAT USB cable (Ultrabeam, SteppIR) the cable's `source_slice` follows the radio that uses the antenna. It never changes while transmitting.
 - **Frequency source**: N1MM+ RadioInfo (UDP). When the logger is silent for 10 s, the frequencies of the Flex slices are used instead.
 - **Dashboard**: radio cards, antenna status, buttons, relay overview, and an editor for the configuration file that checks it before saving (and keeps a backup).
-- **Stream Deck**: HTTP endpoints under `/am/*` for buttons with live status (see the "Stream Deck (HTTP)" node for all addresses).
+- **Stream Deck**: HTTP endpoints under `/am/*` for buttons with live status, used by the PA1M Station plugin.
 
 ## Screenshots
 
@@ -28,6 +40,27 @@ The configuration editor on the dashboard checks the file before it saves it:
 
 <img src="docs/config-editor.png" width="480" alt="Configuration editor">
 
+## Antenna tuners (optional)
+
+Two relay tuners, each with its own flow, its own KinCony KC868-A16 relay board (controlled over MQTT) and its own dashboard page: an asymmetric tuner for a vertical and a symmetric S-match tuner for an open-wire dipole. SWR and power come from the FLEX-6600's own meters (UDP). Features: manual C/L control, presets per frequency, a band map, and an automatic search for the best match.
+
+| Tuner vertical | Tuner open line |
+|---|---|
+| <img src="docs/tuner-vertical.png" width="380" alt="Tuner Vertical dashboard with relays and presets"> | <img src="docs/tuner-open-line.png" width="380" alt="Tuner Open line dashboard with SWR, TUNE and search"> |
+
+**The automatic search transmits** a low-power carrier (5 W by default) to measure the SWR. Read the tuner manual before you use it.
+
+With the Antenna Manager connected (link nodes "Toestand naar tuners" → "Toestand Antenna Manager"), a tuner follows the radio that the Manager gives its antenna to. Without the tuner flows that link has no target; it does no harm.
+
+## Stream Deck plugin "PA1M Station" (optional)
+
+A Stream Deck plugin (Stream Deck SDK 2, Node 20) with two actions:
+
+- **Antenna Manager button**: any `/am/...` address (for example `/R1/3`), with live status colours.
+- **Flex button**: talks straight to the FlexRadio (TCP 4992): frequency, preset frequencies, TX and active slice, mute, mode, diversity, NB/NR/ANF/APF/WNB/squelch/AGC, RIT/XIT, lock, MON/PROC/VOX/CW break-in, PGXL operate/standby and loading Flex profiles. It never keys the transmitter.
+
+Install it by double-clicking `PA1M_Station.streamDeckPlugin` from the release. `streamdeck-plugin/LEESMIJ.md` explains how to build it from source. `streamdeck-plugin/profile/` holds an example profile with a menu and pages for antennas, Flex, filters and transmit, medium wave and other functions.
+
 ## Hardware
 
 - Raspberry Pi 4B with Node-RED.
@@ -35,6 +68,7 @@ The configuration editor on the dashboard checks the file before it saves it:
 - I2C bus 1 of the Pi: SDA on GPIO2 (pin 3), SCL on GPIO3 (pin 5), and GND. Enable I2C with `sudo raspi-config` → Interface Options → I2C. `i2cdetect -y 1` should list the boards.
 - The Pi's I2C pins work at 3.3 V. Check the logic level of your relay board before you connect it.
 - FlexRadio 6000 series on the same network (TCP port 4992).
+- For the tuners: two KinCony KC868-A16 boards and an MQTT broker (Mosquitto on the Pi).
 
 Relays are named `board-relay`, for example `0x20-13` = board 0x20, relay 13.
 
@@ -49,18 +83,36 @@ Relays are named `board-relay`, for example `0x20-13` = board 0x20, relay 13.
 ## Installation
 
 1. Install the two palette modules above in Node-RED (Menu → Manage palette → Install).
-2. Import both flows (Menu → Import):
-   - `flows/antenna-manager-flow.json`
-   - `flows/i2c-relays-flow.json`
-3. Copy `config/antenna-manager.example.json` to the Pi as `/home/pi/.node-red/antenna-manager.json` and adapt it to your antennas and relays.
-4. Adapt two values in the flow:
-   - node **Standaardconfiguratie**: `CONFIG_PATH`, the path of the configuration file;
-   - node **Flex slices (reserve)**: `HOST`, the IP address of your FlexRadio, and `SLICE_RADIO` if your slices are not A = radio 1, B = radio 2.
-5. Deploy. The dashboard has the tabs **Antenne**, **Relais** and **Instellingen**.
+2. Import the flows (Menu → Import):
+   - `flows/antenna-manager-flow.json` and `flows/i2c-relays-flow.json`
+   - optional: `flows/tuner-vertical-flow.json` and `flows/tuner-open-line-flow.json`
+3. Copy `config/antenna-manager.example.json` to the Pi as `antenna-manager.json` and adapt it to your antennas and relays.
+4. Adapt the station-specific values (see below).
+5. Deploy. The Antenna Manager dashboard has the tabs **Antenne**, **Relais** and **Instellingen**.
 
-## Configuration
+The manuals mention one file `Antenna_Manager_compleet_v3.0.json`; here that file is split into `antenna-manager-flow.json` and `i2c-relays-flow.json`. The tuner manuals still use the older file names `flows_tuner_vertical_v1.json`, `flows_tuner_openlijn_v1.json` and `flows_v13.json`.
 
-All station-specific settings are in `antenna-manager.json`: bands, antennas with their relays per band, profiles, baluns and receive antennas. Keys that start with `_` are comments. The example file explains every field. The configuration is checked when it is loaded; on an error the previous configuration stays active and the dashboard shows what is wrong.
+## Station-specific values
+
+The files are exactly as used at PA1M. Change these values for your own station:
+
+| Where | Value at PA1M |
+|---|---|
+| Antenna Manager, node **Standaardconfiguratie**: `CONFIG_PATH` | `/home/thomas/.node-red/antenna-manager.json` |
+| Antenna Manager, node **Flex slices (reserve)**: `HOST`, `SLICE_RADIO` | Flex `192.168.178.210`; slice A = radio 1, B = radio 2 |
+| `antenna-manager.json`: `kabel` | serial numbers of the Flex USB cables |
+| Tuner flows: MQTT broker, KC868 UID, Flex address, preset file paths | broker `192.168.178.234`; UIDs `2805A54F4EA0` (vertical) and `D4E9F46F8A70` (open line) |
+| `AntSelect.py`: `--host` | Pi `192.168.178.234` |
+| Stream Deck plugin: global settings of a button | Node-RED `http://192.168.178.234:1880`, Flex `192.168.178.210` |
+
+## Documentation
+
+All manuals are in Dutch.
+
+- [Antenna Manager – Gebruikershandleiding v3.0](docs/Antenna-Manager-Gebruikershandleiding-v3.0.pdf) (user manual, includes the Stream Deck)
+- [Antenna Manager – Technische handleiding v3.0](docs/Antenna-Manager-Technische-Handleiding-v3.0.pdf) (technical manual, includes the plugin)
+- [Antennetuners – Gebruikershandleiding v2.0](docs/Antennetuners-Gebruikershandleiding.pdf)
+- [Antennetuners – Technische beschrijving v2.0](docs/Antennetuners-Technische-Beschrijving.pdf)
 
 ## Planned
 
@@ -74,4 +126,4 @@ MIT, see [LICENSE](LICENSE). Use at your own risk: check your relay wiring befor
 
 ## In het kort (Nederlands)
 
-Automatische antenneschakeling voor een SO2R-station met een FlexRadio, in Node-RED op een Raspberry Pi met I2C-relaiskaarten. De Antenna Manager volgt de frequentie van beide radio's via N1MM+ (of anders via de Flex), kiest per band en per radio een antenne, voorkomt dat een exclusieve antenne aan twee radio's tegelijk wordt gegeven, en schakelt de relais. Met de numpad, het dashboard of een Stream Deck kies je zelf. Alle instellingen staan in `antenna-manager.json`.
+Automatische antenneschakeling voor een SO2R-station met een FlexRadio, in Node-RED op een Raspberry Pi met I2C-relaiskaarten. De Antenna Manager volgt de frequentie van beide radio's via N1MM+ (of anders via de Flex), kiest per band en per radio een antenne, voorkomt dat een exclusieve antenne aan twee radio's tegelijk wordt gegeven, en schakelt de relais. Met de numpad, het dashboard of een Stream Deck kies je zelf. Daarnaast twee relaistuners met KC868-A16 en een Stream Deck-plugin. De handleidingen staan in `docs/`.

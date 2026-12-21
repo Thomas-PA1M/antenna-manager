@@ -1,0 +1,233 @@
+{
+  "bestand": "tuner-presets",
+  "datum": "2026-12-07T10:34:40.328Z",
+  "presets": [
+    {
+      "name": "1813",
+      "f": 1813,
+      "c": 96,
+      "l": 80,
+      "imp": true,
+      "note": "auto 6-12-2026, 10:55:58 SWR 1.20",
+      "$$hashKey": "object:290"
+    },
+    {
+      "name": "1826",
+      "f": 1826,
+      "c": 92,
+      "l": 79,
+      "imp": true,
+      "swr": 1.11,
+      "note": "auto 6-12-2026, 20:53:40 SWR 1.11",
+      "$$hashKey": "object:291"
+    },
+    {
+      "name": "3512",
+      "f": 3512,
+      "c": 60,
+      "l": 59,
+      "imp": true,
+      "swr": 1.28,
+      "note": "auto 6-12-2026, 21:05:39 SWR 1.28",
+      "$$hashKey": "object:292"
+    },
+    {
+      "name": "3555",
+      "f": 3555,
+      "c": 55,
+      "l": 63,
+      "imp": true,
+      "swr": 1.26,
+      "note": "auto 6-12-2026, 21:04:27 SWR 1.26",
+      "$$hashKey": "object:293"
+    },
+    {
+      "name": "3685",
+      "f": 3685,
+      "c": 64,
+      "l": 80,
+      "imp": true,
+      "note": "auto 6-12-2026, 11:05:55 SWR 1.68",
+      "$$hashKey": "object:294"
+    },
+    {
+      "name": "3776",
+      "f": 3776,
+      "c": 49,
+      "l": 68,
+      "imp": true,
+      "swr": 1.27,
+      "note": "auto 6-12-2026, 11:14:28 SWR 1.27",
+      "$$hashKey": "object:295"
+    },
+    {
+      "name": "7026",
+      "f": 7026,
+      "c": 1,
+      "l": 112,
+      "imp": false,
+      "swr": 1.07,
+      "note": "auto 6-12-2026, 16:16:16 SWR 1.07",
+      "$$hashKey": "object:296"
+    },
+    {
+      "name": "7144",
+      "f": 7144,
+      "c": 1,
+      "l": 114,
+      "imp": false,
+      "swr": 1.06,
+      "note": "auto 6-12-2026, 16:17:09 SWR 1.06",
+      "$$hashKey": "object:297"
+    },
+    {
+      "name": "10125",
+      "f": 10125,
+      "c": 5,
+      "l": 109,
+      "imp": false,
+      "swr": 1.21,
+      "ts": 1796637933407,
+      "note": "auto 7-12-2026, 11:05:33 SWR 1.21",
+      "$$hashKey": "object:298"
+    },
+    {
+      "name": "10136",
+      "f": 10136,
+      "c": 2,
+      "l": 106,
+      "imp": false,
+      "swr": 1.52,
+      "note": "auto 6-12-2026, 16:19:34 SWR 1.52",
+      "$$hashKey": "object:299"
+    },
+    {
+      "name": "14035",
+      "f": 14035,
+      "c": 14,
+      "l": 122,
+      "imp": false,
+      "swr": 1.22,
+      "note": "auto 6-12-2026, 16:20:50 SWR 1.22",
+      "$$hashKey": "object:300"
+    },
+    {
+      "name": "14200",
+      "f": 14200,
+      "c": 12,
+      "l": 121,
+      "imp": false,
+      "swr": 1.14,
+      "ts": 1796637954981,
+      "note": "auto 7-12-2026, 11:05:54 SWR 1.14",
+      "$$hashKey": "object:301"
+    },
+    {
+      "name": "18100",
+      "f": 18100,
+      "c": 28,
+      "l": 125,
+      "imp": true,
+      "swr": null,
+      "note": "auto 6-12-2026, 16:24:12 SWR 1.31",
+      "$$hashKey": "object:302"
+    },
+    {
+      "name": "18118",
+      "f": 18118,
+      "c": 24,
+      "l": 125,
+      "imp": true,
+      "swr": 1.14,
+      "ts": 1796637968423,
+      "note": "auto 7-12-2026, 11:06:08 SWR 1.14",
+      "$$hashKey": "object:303"
+    },
+    {
+      "name": "21020",
+      "f": 21020,
+      "c": 7,
+      "l": 124,
+      "imp": true,
+      "swr": 1.41,
+      "note": "auto 6-12-2026, 16:25:06 SWR 1.41",
+      "$$hashKey": "object:304"
+    },
+    {
+      "name": "21106",
+      "f": 21106,
+      "c": 25,
+      "l": 0,
+      "imp": true,
+      "swr": 1.27,
+      "note": "auto 6-12-2026, 16:26:22 SWR 1.27",
+      "$$hashKey": "object:305"
+    },
+    {
+      "name": "21225",
+      "f": 21225,
+      "c": 23,
+      "l": 1,
+      "imp": true,
+      "swr": 1.4,
+      "ts": 1796637981252,
+      "note": "auto 7-12-2026, 11:06:21 SWR 1.40",
+      "$$hashKey": "object:306"
+    },
+    {
+      "name": "21235",
+      "f": 21235,
+      "c": 21,
+      "l": 1,
+      "imp": true,
+      "swr": 1.23,
+      "note": "auto 6-12-2026, 16:27:00 SWR 1.23",
+      "$$hashKey": "object:307"
+    },
+    {
+      "name": "24908",
+      "f": 24908,
+      "c": 7,
+      "l": 124,
+      "imp": true,
+      "swr": 1.42,
+      "note": "auto 6-12-2026, 16:28:02 SWR 1.42",
+      "$$hashKey": "object:308"
+    },
+    {
+      "name": "28057",
+      "f": 28057,
+      "c": 75,
+      "l": 108,
+      "imp": true,
+      "swr": 1.3,
+      "note": "auto 6-12-2026, 16:29:05 SWR 1.30",
+      "$$hashKey": "object:309"
+    },
+    {
+      "name": "28520",
+      "f": 28520,
+      "c": 57,
+      "l": 115,
+      "imp": true,
+      "swr": 1.3,
+      "note": "auto 6-12-2026, 16:28:35 SWR 1.30",
+      "$$hashKey": "object:310"
+    }
+  ],
+  "instellingen": {
+    "coilInverted": true,
+    "autoRecall": true,
+    "pttInput": 0,
+    "maxDistKHz": 80,
+    "tunePower": 5,
+    "maxSwitchW": 10,
+    "tuneMaxSec": 20,
+    "antName": "",
+    "targetSwr": 1.5,
+    "tryBothImp": true,
+    "autoMaxSec": 240,
+    "autoTune": false,
+    "idleMin": 10
+  }
+}

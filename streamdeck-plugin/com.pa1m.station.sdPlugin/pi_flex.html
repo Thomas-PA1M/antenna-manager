@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Flex-knop</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; color: #d8d8d8; background: transparent; margin: 0; padding: 8px 12px; }
+  .rij { display: flex; align-items: center; margin: 6px 0; }
+  .rij label { width: 110px; color: #a8a8a8; text-align: right; padding-right: 10px; }
+  .rij select, .rij input { flex: 1; background: #3d3d3d; color: #e8e8e8; border: 1px solid #555; border-radius: 3px; padding: 4px 6px; font-size: 12px; }
+  .uitleg { color: #8a8a8a; font-size: 11px; margin: 10px 0 0 120px; line-height: 1.4; }
+</style>
+</head>
+<body>
+  <div class="rij"><label for="functie">Functie</label>
+    <select id="functie">
+      <optgroup label="Slice">
+        <option value="freq">Frequentie tonen (drukken = actief)</option>
+        <option value="afstemmen">Frequentie afstemmen (voorkeur)</option>
+        <option value="tx">TX-slice kiezen</option>
+        <option value="actief">Actieve slice kiezen</option>
+        <option value="mode">Mode kiezen</option>
+        <option value="mute">Mute aan/uit</option>
+        <option value="diversity">Diversity aan/uit</option>
+        <option value="nb">NB aan/uit</option>
+        <option value="nr">NR aan/uit</option>
+        <option value="anf">ANF aan/uit</option>
+        <option value="apf">APF aan/uit (CW)</option>
+        <option value="wnb">WNB aan/uit</option>
+        <option value="squelch">Squelch aan/uit</option>
+        <option value="agc">AGC-stand kiezen</option>
+        <option value="rit">RIT aan/uit</option>
+        <option value="xit">XIT aan/uit</option>
+        <option value="ritwis">RIT/XIT wissen</option>
+        <option value="lock">Lock aan/uit</option>
+      </optgroup>
+      <optgroup label="Radio">
+        <option value="profiel">Profiel laden</option>
+        <option value="mon">MON aan/uit</option>
+        <option value="proc">PROC aan/uit</option>
+        <option value="vox">VOX aan/uit</option>
+        <option value="breakin">CW break-in aan/uit</option>
+        <option value="pgxl">PGXL operate/standby</option>
+      </optgroup>
+    </select></div>
+  <div class="rij" id="slicerij"><label for="slice">Slice</label>
+    <select id="slice"><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+  <div class="rij" id="khzrij"><label for="khz">Frequentie (kHz)</label>
+    <input id="khz" type="text" placeholder="1224"></div>
+  <div class="rij" id="naamrij"><label for="naam">Naam op knop</label>
+    <input id="naam" type="text" placeholder="bijv. Buitenpost"></div>
+  <div class="rij" id="moderij"><label for="mode">Mode</label>
+    <select id="mode"><option value="">(mode laten staan)</option><option>CW</option><option>USB</option><option>LSB</option><option>DIGU</option><option>DIGL</option><option>RTTY</option><option>AM</option><option>SAM</option><option>FM</option></select></div>
+  <div class="rij" id="agcrij"><label for="agc">AGC</label>
+    <select id="agc"><option value="off">Off</option><option value="slow">Slow</option><option value="med">Med</option><option value="fast">Fast</option></select></div>
+  <div class="rij" id="ptyperij"><label for="ptype">Soort profiel</label>
+    <select id="ptype"><option value="global">Global</option><option value="tx">TX</option><option value="mic">Mic</option></select></div>
+  <div class="rij" id="profielrij"><label for="profiel">Profiel</label>
+    <input id="profiel" type="text" list="profielen" placeholder="bijv. AM"><datalist id="profielen"></datalist></div>
+  <div class="rij"><label for="flex">FlexRadio</label>
+    <input id="flex" type="text" placeholder="192.168.178.210"></div>
+  <p class="uitleg">Het adres van de Flex geldt voor alle Flex-knoppen.<br>
+    De plugin zendt nooit zelf: hij kiest alleen instellingen van een slice.</p>
+<script>
+let ws, uuid, inst = {}, globaal = {}, lijsten = {};
+const $ = id => document.getElementById(id);
+function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, actionInfo) {
+    uuid = inUUID;
+    try { inst = (JSON.parse(actionInfo).payload || {}).settings || {}; } catch (e) {}
+    ws = new WebSocket("ws://127.0.0.1:" + port);
+    ws.onopen = () => {
+        ws.send(JSON.stringify({ event: registerEvent, uuid }));
+        ws.send(JSON.stringify({ event: "getGlobalSettings", context: uuid }));
+        toon();
+    };
+    ws.onmessage = e => {
+        const m = JSON.parse(e.data);
+        if (m.event === "didReceiveGlobalSettings") { globaal = (m.payload && m.payload.settings) || {}; $("flex").value = globaal.flex || ""; }
+        if (m.event === "didReceiveSettings") { inst = (m.payload && m.payload.settings) || {}; toon(); }
+        if (m.event === "sendToPropertyInspector" && m.payload && m.payload.profielen) { lijsten = m.payload.profielen; vulLijst(); }
+    };
+}
+const RADIO = ["profiel", "mon", "proc", "vox", "breakin", "pgxl"];
+function toonRij(id, ja) { $(id).style.display = ja ? "" : "none"; }
+function vulLijst() {
+    const l = lijsten[$("ptype").value] || [];
+    $("profielen").innerHTML = l.map(n => "<option value=\"" + n.replace(/"/g, "&quot;") + "\">").join("");
+}
+function zicht() {
+    const f = $("functie").value;
+    toonRij("slicerij", RADIO.indexOf(f) === -1);
+    toonRij("moderij", f === "mode" || f === "afstemmen");
+    toonRij("khzrij", f === "afstemmen");
+    toonRij("naamrij", f === "afstemmen");
+    toonRij("agcrij", f === "agc");
+    toonRij("ptyperij", f === "profiel");
+    toonRij("profielrij", f === "profiel");
+    vulLijst();
+}
+function toon() {
+    $("functie").value = inst.functie || "freq";
+    $("slice").value = inst.slice || "A";
+    $("mode").value = inst.mode !== undefined ? inst.mode : (inst.functie === "afstemmen" ? "" : "CW");
+    $("khz").value = inst.khz || "";
+    $("naam").value = inst.naam || "";
+    $("agc").value = inst.agc || "fast";
+    $("ptype").value = inst.ptype || "global";
+    $("profiel").value = inst.profiel || "";
+    zicht();
+}
+function bewaar() {
+    ["functie", "slice", "mode", "agc", "ptype"].forEach(id => inst[id] = $(id).value);
+    ["khz", "naam", "profiel"].forEach(id => inst[id] = $(id).value.trim());
+    zicht();
+    ws.send(JSON.stringify({ event: "setSettings", context: uuid, payload: inst }));
+}
+["functie", "slice", "mode", "khz", "naam", "agc", "ptype", "profiel"].forEach(id => $(id).addEventListener("change", bewaar));
+$("flex").addEventListener("change", () => {
+    globaal.flex = $("flex").value.trim();
+    ws.send(JSON.stringify({ event: "setGlobalSettings", context: uuid, payload: globaal }));
+    ws.send(JSON.stringify({ event: "sendToPlugin", action: "com.pa1m.station.flex", context: uuid, payload: { flex: globaal.flex } }));
+});
+</script>
+</body>
+</html>

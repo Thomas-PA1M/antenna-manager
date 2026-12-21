@@ -1,0 +1,16 @@
+{
+  "name": "pa1m-station",
+  "version": "1.3.0",
+  "description": "Stream Deck-plugin PA1M Station",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "ws": "^8.23.4"
+  }
+}
