@@ -26,6 +26,8 @@ The Stream Deck plugin "PA1M Station" has its own repository: [pa1m-station-stre
 - **Extra relays per frequency range**, for example a matching relay on 3650 kHz or 1865 kHz.
 - **Flex USB cables follow the antenna**: for antennas with a CAT USB cable (Ultrabeam, SteppIR) the cable's `source_slice` follows the radio that uses the antenna. It never changes while transmitting.
 - **Frequency source**: N1MM+ RadioInfo (UDP). When the logger is silent for 10 s, the frequencies of the Flex slices are used instead.
+- **SWR and power while transmitting**: forward power, reflected power and SWR from the Flex meters, on the card of the transmitting radio. If the reported SWR contradicts the forward and reflected power (for example 1.0 with a disconnected antenna), the SWR calculated from those two is shown. With an amplifier in line this is the SWR between the Flex and the amplifier.
+- **TX selection**: a TX button per radio card selects the transmit slice (`slice set <n> tx=1`). It is refused while transmitting.
 - **Dashboard**: radio cards, antenna status, buttons, relay overview, and an editor for the configuration file that checks it before saving (and keeps a backup).
 - **Stream Deck**: HTTP endpoints under `/am/*` for buttons with live status, used by the PA1M Station plugin.
 
@@ -41,7 +43,7 @@ The configuration editor on the dashboard checks the file before it saves it:
 
 ## Antenna tuners (optional)
 
-Two relay tuners, each with its own flow, its own KinCony KC868-A16 relay board (controlled over MQTT) and its own dashboard page: an asymmetric tuner for a vertical and a symmetric S-match tuner for an open-wire dipole. SWR and power come from the FLEX-6600's own meters (UDP). Features: manual C/L control, presets per frequency, a band map, and an automatic search for the best match.
+Two relay tuners, each with its own flow, its own KinCony KC868-A16 relay board (controlled over MQTT) and its own dashboard page: an asymmetric tuner for a vertical and a symmetric S-match tuner for an open-wire dipole. SWR and power come from the FLEX-6600's own meters (UDP 4995 and 4996). Features: manual C/L control, presets per frequency, a band map, and an automatic search for the best match.
 
 | Tuner vertical | Tuner open line |
 |---|---|
@@ -61,7 +63,7 @@ The Antenna Manager has HTTP endpoints under `/am/*` for Stream Deck buttons wit
 - Up to four XL9535 16-channel relay modules (5 V, I2C), addresses 0x20, 0x21, 0x22 and 0x23 (set with the A0–A2 jumpers on each module).
 - I2C bus 1 of the Pi: SDA on GPIO2 (pin 3), SCL on GPIO3 (pin 5), and GND. Enable I2C with `sudo raspi-config` → Interface Options → I2C. `i2cdetect -y 1` should list the boards.
 - The Pi's I2C pins work at 3.3 V. Check the logic level of your relay board before you connect it.
-- FlexRadio 6000 series on the same network (TCP port 4992).
+- FlexRadio 6000 series on the same network (TCP port 4992). The Antenna Manager receives the Flex meters on UDP port 4997 of the Pi.
 - For the tuners: two KinCony KC868-A16 boards and an MQTT broker (Mosquitto on the Pi).
 
 Relays are named `board-relay`, for example `0x20-13` = board 0x20, relay 13.
@@ -84,7 +86,7 @@ Relays are named `board-relay`, for example `0x20-13` = board 0x20, relay 13.
 4. Adapt the station-specific values (see below).
 5. Deploy. The Antenna Manager dashboard has the tabs **Antenne**, **Relais** and **Instellingen**.
 
-The manuals mention one file `Antenna_Manager_compleet_v3.0.json`; here that file is split into `antenna-manager-flow.json` and `i2c-relays-flow.json`. The tuner manuals still use the older file names `flows_tuner_vertical_v1.json`, `flows_tuner_openlijn_v1.json` and `flows_v13.json`.
+The manuals mention one file `Antenna_Manager_compleet_v3.3.json`; here that file is split into `antenna-manager-flow.json` and `i2c-relays-flow.json`. The files `Tuner_Vertical_v3.3.json` and `Tuner_Open_lijn_v3.3.json` in the manuals are `tuner-vertical-flow.json` and `tuner-open-line-flow.json` here.
 
 ## Station-specific values
 
@@ -93,19 +95,29 @@ The files are exactly as used at PA1M. Change these values for your own station:
 | Where | Value at PA1M |
 |---|---|
 | Antenna Manager, node **Standaardconfiguratie**: `CONFIG_PATH` | `/home/thomas/.node-red/antenna-manager.json` |
-| Antenna Manager, node **Flex slices (reserve)**: `HOST`, `SLICE_RADIO` | Flex `192.168.178.210`; slice A = radio 1, B = radio 2 |
+| `antenna-manager.json`: `flex.ip` | Flex `192.168.178.210` |
+| Antenna Manager, node **Flex slices (reserve)**: `SLICE_RADIO` | slice A = radio 1, B = radio 2 |
 | `antenna-manager.json`: `kabel` | serial numbers of the Flex USB cables |
-| Tuner flows: MQTT broker, KC868 UID, Flex address, preset file paths | broker `192.168.178.234`; UIDs `2805A54F4EA0` (vertical) and `D4E9F46F8A70` (open line) |
+| Tuner panel, **Instellingen**: IP address of the Flex | Flex `192.168.178.210` |
+| Tuner flows: MQTT broker, KC868 UID, preset file paths | broker `192.168.178.234`; UIDs `2805A54F4EA0` (vertical) and `D4E9F46F8A70` (open line) |
 | `AntSelect.py`: `--host` | Pi `192.168.178.234` |
 
 ## Documentation
 
 All manuals are in Dutch.
 
-- [Antenna Manager – Gebruikershandleiding v3.0](docs/Antenna-Manager-Gebruikershandleiding-v3.0.pdf) (user manual, includes the Stream Deck)
-- [Antenna Manager – Technische handleiding v3.0](docs/Antenna-Manager-Technische-Handleiding-v3.0.pdf) (technical manual, includes the plugin)
-- [Antennetuners – Gebruikershandleiding v2.0](docs/Antennetuners-Gebruikershandleiding.pdf)
-- [Antennetuners – Technische beschrijving v2.0](docs/Antennetuners-Technische-Beschrijving.pdf)
+- [Antenna Manager – Gebruikershandleiding v3.3](docs/Antenna-Manager-Gebruikershandleiding-v3.3.pdf) (user manual, includes the Stream Deck)
+- [Antenna Manager – Technische handleiding v3.3](docs/Antenna-Manager-Technische-Handleiding-v3.3.pdf) (technical manual, includes the plugin)
+- [Antennetuners – Gebruikershandleiding v3.3](docs/Antennetuners-Gebruikershandleiding.pdf)
+- [Antennetuners – Technische beschrijving v3.3](docs/Antennetuners-Technische-Beschrijving.pdf)
+
+## Changes in v3.3
+
+- SWR, forward and reflected power per radio while transmitting; TX button per radio.
+- The IP address of the Flex is now a setting (`flex.ip` in `antenna-manager.json`, and a field on each tuner panel).
+- Fixed: clicking the radio that already had the focus emptied the dashboard until the next change.
+- Fixed: a slice that was closed and reopened on the same frequency left the radio without band and antenna (only without a logger).
+- Tuners: an SWR that contradicts forward and reflected power no longer counts as a good match; version number on the panel.
 
 ## Planned
 

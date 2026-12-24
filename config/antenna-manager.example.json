@@ -1,5 +1,6 @@
 {
   "_help": "Example configuration for the Antenna Manager. Keys that start with _ are ignored. Relays are written as \"board-relay\", e.g. \"0x20-13\". Frequencies in bands are in units of 10 Hz (14.250 MHz = 1425000), as N1MM sends them.",
+  "flex": { "ip": "192.168.178.210" },
   "bands": [
     {
       "name": "160m",
